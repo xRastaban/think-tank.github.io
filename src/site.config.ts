@@ -22,6 +22,7 @@ export const SITE = {
   copyright: 'Alison Wattles',
   // Where the GitHub link at the top of every page goes. Make it '' and the link is left out.
   github: 'https://github.com/xRastaban',
-  bio: 'Writer. Thinking out loud about superintelligence, culture, and the stories we tell ourselves.',
+  // A few sentences about you, for the About page. While this is '', the About page shows the tagline.
+  bio: '',
   ogImage: '/og-default.png',
 };
