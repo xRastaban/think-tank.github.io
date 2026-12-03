@@ -12,7 +12,7 @@ export const SITE = {
   featuredLabel: 'Featured essay',
   // The one-sentence description used in link previews, search results and the RSS feed.
   tagline: 'Essays and ideas on where we are headed.',
-  author: 'Alison',
+  author: 'Alison Wattles',
   // How an article's own page looks. 'paper' is black text on a white page, like a regular document.
   // 'sheet' is the same black text on a white sheet, with the night sky around it on wide screens.
   // 'space' is light text on the night sky, like the home page.
