@@ -53,6 +53,8 @@ Readers can follow along via RSS at `/rss.xml`.
 ## Change the site name, headline or bio
 Edit `src/site.config.ts`. The home page's big headline is `headline`, and the line under it is `kind`: it says `Essays` now, and becomes `Essays & Stories` by changing that one line.
 
+An article's own page is black text on a white page, like a regular document, between the site's dark header and footer. That is `articleLook: 'paper'` in the same file. Change it to `'space'` and articles go back to light text on the night sky, like the home page.
+
 The line at the foot of every page reads `© 2026 Alison Wattles. All rights reserved.` The name in it is `copyright` in the same file. The year is the one the earliest article was published in, and from the next year on it becomes a span, such as `2026–2027`.
 
 ## For developers

@@ -22,13 +22,15 @@ const coverSize = await pictureSize(image);
 // While the home page has no list of articles (see showsList), the topics here are plain labels instead of
 // links into that list, and the link at the foot of the page says where it really leads
 const list = showsList(all);
+// Black text on a white page, or light text on the night sky: see articleLook in the site's settings
+const paper = SITE.articleLook === 'paper';
 const more = all.filter((a) => a.id !== article.id)
   .sort((a, b) => b.data.tags.filter((t) => tags.includes(t)).length - a.data.tags.filter((t) => tags.includes(t)).length)
   .slice(0, 3);
 ---
-<Base title={title} description={description} image={ogImage} type="article" published={date} tags={tags}>
+<Base title={title} description={description} image={ogImage} type="article" published={date} tags={tags} paper={paper}>
   <article class:list={['post', image && 'has-cover']}>
-    <img class="moon" src={withBase('/images/moon.webp')} alt="" width="720" height="720" decoding="async" />
+    {!paper && <img class="moon" src={withBase('/images/moon.webp')} alt="" width="720" height="720" decoding="async" />}
     {image && <img class="cover" src={withBase(image)} alt={imageAlt ?? ''} {...coverSize} decoding="async" />}
     <header>
       <div class="tags">{tags.map((t) => list
@@ -79,4 +81,11 @@ const more = all.filter((a) => a.id !== article.id)
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
   .back { margin-top: 40px; }
   .back a { color: var(--accent-2); text-decoration: none; font-weight: 500; }
+  /* On a paper page (see the layout): no dark panel behind the column, and ink colours for the text */
+  :global(.paper) .post::before { content: none; }
+  :global(.paper) .more, :global(.paper) .back { max-width: 720px; } /* everything in the one column, as in a document */
+  :global(.paper) .cover { border: 0; border-radius: 14px; box-shadow: 0 1px 2px rgba(16, 18, 40, .1), 0 16px 44px rgba(16, 18, 40, .16); }
+  :global(.paper) .prose { color: #17181e; }
+  :global(.paper) .prose :global(blockquote) { background: #f5f3ff; border-left-color: #6d5df0; color: #17181e; }
+  :global(.paper) .prose :global(a) { color: #3f33c8; text-decoration-color: rgba(63, 51, 200, .38); }
 </style>

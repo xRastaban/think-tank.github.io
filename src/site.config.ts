@@ -10,6 +10,9 @@ export const SITE = {
   // The one-sentence description used in link previews, search results and the RSS feed.
   tagline: 'Essays and ideas on where we are headed.',
   author: 'Alison',
+  // How an article's own page looks. 'paper' is black text on a white page, like a regular document.
+  // 'space' is light text on the night sky, like the home page.
+  articleLook: 'paper',
   // The name in the copyright line at the foot of every page: "© 2026 Alison Wattles. All rights reserved."
   // The year looks after itself (see copyrightLine in src/lib.ts).
   copyright: 'Alison Wattles',
