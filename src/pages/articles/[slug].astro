@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
-import { getArticles, fmtDate, readingTime } from '../../lib';
+import { getArticles, fmtDate, readingTime, withBase } from '../../lib';
 import { SITE } from '../../site.config';
 
 export async function getStaticPaths() {
@@ -29,7 +29,7 @@ const more = all.filter((a) => a.id !== article.id)
       <p class="dek">{description}</p>
       <div class="meta">By {SITE.author} · {fmtDate(date)}{updated && ` · Updated ${fmtDate(updated)}`} · {readingTime(article.body)} min read</div>
     </header>
-    {image && <img class="cover" src={image} alt="" />}
+    {image && <img class="cover" src={withBase(image)} alt="" />}
     <div class="prose"><Content /></div>
     <ShareButtons url={url} title={title} />
   </article>

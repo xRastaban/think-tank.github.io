@@ -13,3 +13,7 @@ export const fmtDate = (d: Date) =>
 
 export const readingTime = (body = '') =>
   Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 230));
+
+// Prefix a site path like /og/x.png with the base path the site is served under.
+export const withBase = (path: string) =>
+  /^https?:/.test(path) ? path : import.meta.env.BASE_URL.replace(/\/$/, '') + (path.startsWith('/') ? path : '/' + path);
