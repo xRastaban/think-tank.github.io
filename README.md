@@ -55,7 +55,7 @@ The Earth and Moon on the site are drawn from public-domain imagery:
 
 The NASA Earth maps were taken from the open-source [three-globe](https://github.com/vasturiano/three-globe) package, the Natural Earth III maps from the [webgl-earth](https://github.com/turban/webgl-earth) project, and the Moon maps from the [globe.gl](https://github.com/vasturiano/globe.gl) package.
 
-The ship that flies around the home page is cut out of a picture Alison supplied. That picture is not kept in this repository.
+The ship that flies around the home page is cut out of a picture Alison made with Grok Imagine. That picture is not kept in this repository.
 
 Four small scripts turn those sources into the pictures the site uses. None of them runs during a normal build; they are here so the pictures can be remade:
 
