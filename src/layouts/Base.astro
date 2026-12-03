@@ -19,7 +19,10 @@ const [owner, rights] = await copyrightLine();
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
   <link rel="alternate" type="application/rss+xml" title={SITE.title} href={`${base}/rss.xml`} />
-  <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+  <!-- The site's icon in browser tabs and bookmarks: Alison's golden bee, cut from her Hyperstition card picture -->
+  <link rel="icon" href={`${base}/favicon-32.png`} type="image/png" sizes="32x32" />
+  <link rel="icon" href={`${base}/icon-192.png`} type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
   <!-- Open Graph (Facebook, LinkedIn, iMessage, Slack, etc.) -->
   <meta property="og:site_name" content={SITE.title} />
   <meta property="og:type" content={type} />
