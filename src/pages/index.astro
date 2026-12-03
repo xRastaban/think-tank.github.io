@@ -16,8 +16,8 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
 <Base>
   <section class="hero wrap">
     <div class="hero-copy">
-      <p class="eyebrow">Transmissions from Earth</p>
-      <h1>{SITE.title}</h1>
+      <p class="eyebrow">{SITE.title}</p>
+      <h1>Transmissions from Earth</h1>
       <p class="lede">{SITE.tagline}</p>
       {featured && <a class="cta" href={`${base}/articles/${featured.id}/`}>Read the latest <span>→</span></a>}
     </div>
@@ -82,8 +82,8 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
 </script>
 <style>
   .hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 24px; padding-top: 56px; padding-bottom: 24px; }
-  .eyebrow { font: 600 .78rem var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--accent-2); margin: 0 0 14px; }
-  .hero h1 { font-size: clamp(2.6rem, 6.5vw, 4.6rem); margin: 0 0 16px; background: linear-gradient(120deg, #fff 20%, #c4bbff 60%, #7fdcff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .eyebrow { font: 600 .95rem var(--sans); letter-spacing: .04em; color: var(--accent-2); margin: 0 0 14px; }
+  .hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 0 0 16px; background: linear-gradient(120deg, #fff 20%, #c4bbff 60%, #7fdcff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lede { font-size: 1.2rem; color: var(--muted); margin: 0 0 28px; max-width: 520px; }
   .cta { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; text-decoration: none; font-weight: 600; background: linear-gradient(120deg, var(--accent), #5b8cff); box-shadow: 0 0 28px var(--glow); transition: transform .15s, box-shadow .15s; }
   .cta:hover { transform: translateY(-2px); box-shadow: 0 0 40px var(--glow); }
