@@ -20,6 +20,20 @@ export async function pictureSize(p?: string): Promise<{ width?: number; height?
 // A picture from public/ as a PNG file, for an address that has to go on ending in .png
 export const asPng = (p: string) => sharp(file(p)).png({ compressionLevel: 9 }).toBuffer();
 
+// A picture shrunk to fit whole inside the 1200 x 630 shape that link previews use, with the colour of its own
+// top left corner filling any room left at the sides or top and bottom. Used for card pictures with words on them,
+// which must not be cut.
+export async function previewJpegWhole(p: string) {
+  const W = 1200, H = 630;
+  const { data } = await sharp(file(p)).extract({ left: 2, top: 2, width: 1, height: 1 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const background = { r: data[0], g: data[1], b: data[2] };
+  return sharp(file(p))
+    .resize(W, H, { fit: 'contain', background })
+    .flatten({ background })
+    .jpeg({ quality: 88, mozjpeg: true })
+    .toBuffer();
+}
+
 // A picture cut to the 1200 x 630 shape that link previews use. Whatever does not fit is trimmed evenly
 // from the sides, or from the top and bottom with a little more taken off the bottom, since the subject
 // of a picture usually sits above its middle.

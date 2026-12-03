@@ -13,11 +13,13 @@ export async function getStaticPaths() {
 }
 const { article, all } = Astro.props;
 const { Content } = await render(article);
-const { title, description, date, updated, tags, image, imageAlt } = article.data;
+const { title, description, date, updated, tags, image, imageAlt, card } = article.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const url = new URL(Astro.url.pathname, Astro.site).toString();
-// Link previews show the article's cover image, cut to preview shape, or a drawn card when it has none
-const ogImage = image ? (isLocal(image) ? `/og/${article.id}.jpg` : image) : `/og/${article.id}.png`;
+// Link previews show the article's card picture (the one on the home page) when it has one; otherwise its cover,
+// cut to preview shape, or a drawn card when it has neither
+const ogImage = isLocal(card) ? `/og/${article.id}-card.jpg`
+  : image ? (isLocal(image) ? `/og/${article.id}.jpg` : image) : `/og/${article.id}.png`;
 const coverSize = await pictureSize(image);
 // While the home page has no list of articles (see showsList), the topics here are plain labels instead of
 // links into that list, and the link at the foot of the page says where it really leads
