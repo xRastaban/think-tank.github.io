@@ -12,7 +12,7 @@ Until then publishing is switched off: see the note at the top of `.github/workf
 3. Fill in the title, a one-sentence summary (this shows on the home page and in social media previews), the date and tags, then write the article.
 4. Click **Save**. The site updates in a minute or two.
 
-Tick **Draft** to save without publishing. Tick **Feature** to pin it at the top of the home page.
+Tick **Draft** to save without publishing. Tick **Feature** to pin it at the top of the home page, as the featured card.
 
 ### Option B: on GitHub
 1. Open `src/content/articles/` on github.com and click **Add file → Create new file**.
@@ -34,9 +34,18 @@ Your article starts here. Leave a blank line between paragraphs.
 
 4. Click **Commit changes**.
 
+### Pictures for an article
+All three are optional. In the browser editor they are upload fields. On GitHub they are lines in the block at the top of the article's file, each naming a picture in `public/images/`, for example `image: /images/hyperstition.jpg`.
+
+- **Cover image** (`image`): shown at the top of the article, and cut to shape for the preview when the article's link is shared. A sentence describing it (`imageAlt`) is read aloud to people who cannot see it. About 1500 pixels wide is plenty.
+- **Featured card picture** (`card`): a finished card with the title written on it. While the article is featured, wide screens show this picture as the card, and the whole picture is the link to the article. Crop it to just outside its frame. The words are part of the picture, so if the title, summary or date changes, the picture needs remaking.
+- **Featured card art** (`cardArt`): the same art without any words. A phone is too narrow for the words in a card picture to be readable, so there the site builds the card itself, from this picture and the article's title, summary and date as real text.
+
+A featured article without a card picture gets the built card on every screen: with its card art, or else its cover image, or else a ringed planet. On the built card, whatever comes before a colon in the title stands on a line of its own in large gold letters. The small heading on the card ("Featured essay") is `featuredLabel` in `src/site.config.ts`.
+
 ## Sharing
 Each article has its own link, like `https://xrastaban.github.io/think-tank.github.io/articles/hyperstition/`.
-When posted on X, Facebook, LinkedIn, iMessage, etc., it shows a preview card with the title.
+When posted on X, Facebook, LinkedIn, iMessage, etc., it shows a preview with the article's cover image, or a drawn card with the title when it has none.
 Readers can follow along via RSS at `/rss.xml`.
 
 ## Change the site name, headline or bio
@@ -55,13 +64,15 @@ The Earth and Moon on the site are drawn from public-domain imagery:
 
 The NASA Earth maps were taken from the open-source [three-globe](https://github.com/vasturiano/three-globe) package, the Natural Earth III maps from the [webgl-earth](https://github.com/turban/webgl-earth) project, and the Moon maps from the [globe.gl](https://github.com/vasturiano/globe.gl) package.
 
-The ship that flies around the home page is cut out of a picture Alison made with Grok Imagine. That picture is not kept in this repository.
+The ship that flies around the home page is cut out of a picture Alison made with Grok Imagine. So are the pictures that go with the Hyperstition article: its cover, and the bee and lotus of its featured card. The original pictures are not kept in this repository.
 
-Four small scripts turn those sources into the pictures the site uses. None of them runs during a normal build; they are here so the pictures can be remade:
+Six small scripts turn those sources into the pictures the site uses. None of them runs during a normal build; they are here so the pictures can be remade:
 
 - `scripts/make-earth-textures.py` resizes the Earth maps into the four files in `public/textures/`, and softens the city lights into a smooth glow.
 - `scripts/make-moon.py` renders `public/images/moon.webp`: the Moon as a globe, lit from the right.
-- `scripts/make-ringed-planet.py` renders `public/images/ringed-planet.webp`, the ringed planet in the corner of the featured card. It uses no outside imagery: the planet, its rings and the shadows they cast on each other are worked out from geometry. Adding `saturn` to the end of its command gives the real planet's pale gold instead of the page's cool blues.
+- `scripts/make-ringed-planet.py` renders `public/images/ringed-planet.webp`, the gold and violet ringed planet that the featured card shows for an article with no picture of its own. It uses no outside imagery: the planet's cloud bands, its rings and the shadows they cast on each other are worked out from geometry and noise. Adding `--colours ice` to its command gives cool blues instead.
+- `scripts/make-card-nebula.py` draws the two clouds behind that planet, `public/images/card-nebula-gold.webp` and `card-nebula-violet.webp`, also from nothing but noise.
 - `scripts/make-ship.py` lifts the ship off its black background and saves `public/images/ship.webp`, with a solid hull and see-through engine glow.
+- `scripts/make-hyperstition-pictures.py` makes the Hyperstition article's three pictures from Alison's two: it cuts the featured card out along its gold frame, cuts the bee and lotus out on their own (painting over the few letters and frame ornaments that reach into that part), and makes the cover smaller.
 
-The sun sits to the upper right, and the Earth, the Moon and the ringed planet are all lit from that side. The ship is lit along its upper side, and the page mirrors it on one of its two passes so that side keeps facing the sun. The three numbers at the top of `src/components/SpaceScene.astro` move the sun and the Earth's lighting together. The Moon and ringed-planet pictures have the light painted in, so after a big move they need remaking with a matching `SUN` direction in their scripts.
+The sun sits to the upper right, and the Earth, the Moon and the ringed planet are all lit from that side. The ship is lit along its upper side, and the page mirrors it on one of its two passes so that side keeps facing the sun. The three numbers at the top of `src/components/SpaceScene.astro` move the sun and the Earth's lighting together. The Moon and ringed-planet pictures have the light painted in, so after a big move they need remaking with a matching sun direction: `SUN` in the Moon's script, `--sun` on the planet's command.

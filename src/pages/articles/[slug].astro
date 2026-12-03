@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import { getArticles, fmtDate, readingTime, withBase } from '../../lib';
+import { isLocal, pictureSize } from '../../pictures';
 import { SITE } from '../../site.config';
 
 export async function getStaticPaths() {
@@ -12,24 +13,26 @@ export async function getStaticPaths() {
 }
 const { article, all } = Astro.props;
 const { Content } = await render(article);
-const { title, description, date, updated, tags, image } = article.data;
+const { title, description, date, updated, tags, image, imageAlt } = article.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const url = new URL(Astro.url.pathname, Astro.site).toString();
-const ogImage = image ?? `/og/${article.id}.png`;
+// Link previews show the article's cover image, cut to preview shape, or a drawn card when it has none
+const ogImage = image ? (isLocal(image) ? `/og/${article.id}.jpg` : image) : `/og/${article.id}.png`;
+const coverSize = await pictureSize(image);
 const more = all.filter((a) => a.id !== article.id)
   .sort((a, b) => b.data.tags.filter((t) => tags.includes(t)).length - a.data.tags.filter((t) => tags.includes(t)).length)
   .slice(0, 3);
 ---
 <Base title={title} description={description} image={ogImage} type="article" published={date} tags={tags}>
-  <article class="post">
+  <article class:list={['post', image && 'has-cover']}>
     <img class="moon" src={withBase('/images/moon.webp')} alt="" width="720" height="720" decoding="async" />
+    {image && <img class="cover" src={withBase(image)} alt={imageAlt ?? ''} {...coverSize} decoding="async" />}
     <header>
       <div class="tags">{tags.map((t) => <a class="tag" href={`${base}/?tag=${encodeURIComponent(t)}`}>{t}</a>)}</div>
       <h1>{title}</h1>
       <p class="dek">{description}</p>
       <div class="meta">By {SITE.author} · {fmtDate(date)}{updated && ` · Updated ${fmtDate(updated)}`} · {readingTime(article.body)} min read</div>
     </header>
-    {image && <img class="cover" src={withBase(image)} alt="" />}
     <div class="prose"><Content /></div>
     <ShareButtons url={url} title={title} />
   </article>
@@ -51,7 +54,10 @@ const more = all.filter((a) => a.id !== article.id)
   .post h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); margin: 16px 0 16px; }
   .dek { font-size: 1.22rem; color: var(--muted); margin: 0 0 16px; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .cover { width: 100%; border-radius: var(--radius); margin-top: 28px; border: 1px solid var(--line); }
+  /* The article's picture comes first, above the title */
+  .cover { display: block; width: 100%; height: auto; border-radius: var(--radius); margin-bottom: 30px; border: 1px solid var(--line); box-shadow: 0 0 60px rgba(139,123,255,.14); }
+  .has-cover { padding-top: 40px; }
+  @media (max-width: 1000px) { .has-cover .moon { display: none; } }
   .prose { font-family: var(--serif); font-size: 1.24rem; line-height: 1.75; color: #dfe3f8; margin: 40px 0 44px; }
   .prose :global(p) { margin: 0 0 1.2em; }
   .prose :global(blockquote) { margin: 1.7em 0; padding: 18px 24px; border-left: 3px solid var(--accent); background: rgba(139,123,255,.08); border-radius: 0 12px 12px 0; font-style: italic; color: #f0f1ff; }

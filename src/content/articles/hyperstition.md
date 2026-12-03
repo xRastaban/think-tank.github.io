@@ -4,6 +4,10 @@ description: "Hyperstition is a deliberately engineered (or emergent) fiction or
 date: 2026-10-11
 updated: 2026-11-22
 tags: ["AI", "Superintelligence", "Policy"]
+image: /images/hyperstition.jpg
+imageAlt: "People walk a glowing golden path toward a shining city, beneath a luminous lotus and a golden bee."
+card: /images/hyperstition-card.webp
+cardArt: /images/hyperstition-card-art.webp
 featured: true
 ---
 

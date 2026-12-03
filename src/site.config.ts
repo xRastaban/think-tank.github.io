@@ -5,6 +5,8 @@ export const SITE = {
   // When stories are added, change the second one to 'Essays & Stories'.
   headline: 'Static Interference',
   kind: 'Essays',
+  // The small heading on the home page's featured card.
+  featuredLabel: 'Featured essay',
   // The one-sentence description used in link previews, search results and the RSS feed.
   tagline: 'Essays and ideas on where we are headed.',
   author: 'Alison',

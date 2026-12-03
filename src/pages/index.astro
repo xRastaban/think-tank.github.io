@@ -3,10 +3,28 @@ import Base from '../layouts/Base.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import SpaceScene from '../components/SpaceScene.astro';
 import { getArticles, fmtDate, readingTime, withBase } from '../lib';
+import { pictureSize } from '../pictures';
 import { SITE } from '../site.config';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const articles = await getArticles();
 const featured = articles.find((a) => a.data.featured) ?? articles[0];
+// The featured card. On it, the part of a title before its colon stands on a line of its own, in gold.
+const colon = featured ? featured.data.title.indexOf(':') : -1;
+const lead = colon > 0 ? featured!.data.title.slice(0, colon + 1) : '';
+const rest = colon > 0 ? featured!.data.title.slice(colon + 1).trim() : featured?.data.title;
+// Roughly how wide the longest word of that first part is, in units of the type's own size (narrow letters
+// count for less, capitals and wide letters for more), so that the type can be made to fit on a line
+const wide = (word: string) => [...word].reduce((sum, c) => sum + (/[iljtfr:;.,!'’-]/.test(c) ? 0.34 : /[mwMW]/.test(c) ? 0.88 : /[A-Z]/.test(c) ? 0.705 : 0.55), 0);
+const leadWidth = Math.max(1, ...lead.split(/\s+/).map(wide));
+// An article can bring two pictures for the card. "card" is a finished card with the words on it: on wide
+// screens it is the whole card. "cardArt" has no words: it goes into the card the site builds itself, which
+// is what phones get, and every screen when there is no finished card. Without it the article's cover image
+// is used, and an article with no picture at all gets a ringed planet.
+const card = featured?.data.card;
+const art = featured?.data.cardArt ?? featured?.data.image;
+const cardSize = await pictureSize(card);
+const artSize = await pictureSize(art);
+const mins = featured ? readingTime(featured.body) : 0;
 const tagCounts = new Map<string, number>();
 articles.forEach((a) => a.data.tags.forEach((t) => tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1)));
 const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
@@ -32,13 +50,31 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
   </section>
 
   {featured && (
-    <section class="wrap front">
-      <a class="featured" href={`${base}/articles/${featured.id}/`}>
-        <img class="fplanet" src={withBase('/images/ringed-planet.webp')} alt="" width="1100" height="638" loading="lazy" decoding="async" />
-        <span class="label">★ Featured</span>
-        <h2>{featured.data.title}</h2>
+    <section class="wrap front feat">
+      <a class:list={['featured', card && 'has-pic', art ? 'has-art' : 'has-planet']} href={`${base}/articles/${featured.id}/`}
+        style={`--lead: ${leadWidth.toFixed(2)}` + (artSize.width ? `; --ar: ${(artSize.height! / artSize.width).toFixed(4)}` : '')}>
+        {card && <img class="fpic" src={withBase(card)} {...cardSize} loading="lazy" decoding="async"
+          alt={`${SITE.featuredLabel}. ${featured.data.title}. ${featured.data.description} ${fmtDate(featured.data.date)}, ${mins} min read.`} />}
+        <span class="fsky" aria-hidden="true">
+          {art
+            ? <img class="fown" src={withBase(art)} alt="" {...artSize} loading="lazy" decoding="async" />
+            : <Fragment>
+                <img class="fviolet" src={withBase('/images/card-nebula-violet.webp')} alt="" width="1100" height="440" loading="lazy" decoding="async" />
+                <span class="fart">
+                  <img class="fgold" src={withBase('/images/card-nebula-gold.webp')} alt="" width="1000" height="750" loading="lazy" decoding="async" />
+                  <img class="fplanet" src={withBase('/images/ringed-planet.webp')} alt="" width="1200" height="598" loading="lazy" decoding="async" />
+                </span>
+              </Fragment>}
+        </span>
+        <span class="label"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.5 7.8 16.2 11.5 24 12 16.2 12.5 12.5 16.2 12 24 11.5 16.2 7.8 12.5 0 12 7.8 11.5 11.5 7.8 12 0Z" /></svg>{SITE.featuredLabel}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.5 7.8 16.2 11.5 24 12 16.2 12.5 12.5 16.2 12 24 11.5 16.2 7.8 12.5 0 12 7.8 11.5 11.5 7.8 12 0Z" /></svg><i></i></span>
+        <span class="rule" aria-hidden="true"></span>
         <p>{featured.data.description}</p>
-        <span class="meta">{fmtDate(featured.data.date)} · {readingTime(featured.body)} min read</span>
+        <h2>{lead && <span class="lead">{lead}</span>}{lead && ' '}<span class="rest">{rest}</span></h2>
+        <span class="meta">
+          <span class="pair"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 9.5h17M8 3v4M16 3v4" /><path d="M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2M14.5 16.5h2" /></svg>{fmtDate(featured.data.date)}</span>
+          <i></i>
+          <span class="pair"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" /><path d="M12 7.2V12l3.2 2.2" /></svg>{mins} min read</span>
+        </span>
       </a>
     </section>
   )}
@@ -186,9 +222,10 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
   /* The hero. --s is the width of the Earth's square (the planet itself is 80% of that), --m the empty
      margin either side of the page's 1100px column, and --off how far the square hangs past the
      column's right edge: far enough that the Earth sits off-centre, never so far that it or the sun
-     leaves the window. */
+     leaves the window. The hero is tall enough to end below the Earth and its glow, so that the card
+     under it never covers any of the planet. */
   .hero { --s: clamp(420px, 44vw, 560px); --m: max(0px, (100vw - 1100px) / 2); --off: min(var(--s) * 0.19 - 20px, var(--m) - var(--s) * 0.06);
-    position: relative; padding-top: 56px; padding-bottom: 38px; min-height: calc(var(--s) * 0.8 - 60px); }
+    position: relative; padding-top: 56px; padding-bottom: 38px; min-height: calc(var(--s) * 0.85 + 26px); }
   .hero :global(.scene) { position: absolute; width: var(--s); right: calc(var(--off) * -1); top: calc(36px - var(--s) * 0.1); }
   .hero-copy { max-width: calc(100% + 4px + var(--off) - var(--s) * 0.9); container-type: inline-size; }
   .eyebrow { font: 600 .95rem var(--sans); letter-spacing: .04em; color: var(--accent-2); margin: 0 0 14px; }
@@ -204,29 +241,97 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
   .moon { display: none; position: absolute; --mw: clamp(230px, 18.7vw, 340px); width: var(--mw); height: auto; left: calc(-26px - var(--mw)); top: calc(209px - var(--mw) / 2); pointer-events: none; user-select: none; -webkit-user-select: none; }
   @media (min-width: 1320px) { .moon { display: block; } }
 
-  /* The featured card is frosted glass: the Earth's lower edge shows through its top corner. Its glowing
-     outline is drawn by ::before, a gradient with the middle masked out so that only the rim remains. */
-  .featured { position: relative; overflow: hidden; display: block; text-decoration: none; border-radius: 24px; padding: clamp(26px, 4vw, 42px) clamp(26px, 4.4vw, 48px); margin: 22px 0 56px;
-    background:
-      radial-gradient(90% 130% at 0% 0%, rgba(139,123,255,.17), transparent 60%),
-      linear-gradient(160deg, rgba(17,16,46,.80), rgba(6,7,22,.86));
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 0 22px rgba(124,108,255,.42), 0 0 80px rgba(124,108,255,.16), inset 0 0 46px rgba(124,108,255,.10); transition: transform .2s, box-shadow .2s; }
-  .featured::before { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1.5px; pointer-events: none;
-    background: linear-gradient(135deg, #c3b8ff, #7566ff 28%, #4f7dff 58%, #a995ff);
+  /* The featured card. On wide screens an article's own card picture, if it has one, is the whole card: see
+     the end of this block. Everywhere else the card is built here, after the same design: a small heading
+     between two stars, a short gold line, the summary, the title with its first part large and gold, then
+     the date, with a picture down the right-hand side. Sizes follow the card's width (the unit cqi is a
+     hundredth of it), each between a smallest and a largest value. */
+  .feat { container-type: inline-size; }
+  .featured { --gold: #e9c173; --cream: #f4eddf; position: relative; display: block; text-decoration: none; border-radius: 28px;
+    padding: clamp(30px, 6.6cqi, 74px) clamp(24px, 5.3cqi, 58px) clamp(28px, 6.6cqi, 72px); margin: 22px 0 56px;
+    background: linear-gradient(100deg, rgba(24,14,52,.46), rgba(9,7,22,.40) 52%, rgba(26,15,8,.42));
+    box-shadow: -14px 0 46px -18px rgba(150,112,255,.55), 14px 0 46px -18px rgba(240,180,90,.50), 0 0 90px rgba(120,90,220,.10);
+    transition: transform .2s, box-shadow .2s; }
+  /* Its outline, violet at the left and gold at the right: a gradient with the middle masked out, so that
+     only the rim remains */
+  .featured::before { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: linear-gradient(90deg, #bda2ff, #9d7cf2 28%, #c79f72 62%, #f5cf7c);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
-  .featured:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(124,108,255,.6), 0 0 110px rgba(124,108,255,.26), inset 0 0 46px rgba(124,108,255,.14); }
+  .featured:hover { transform: translateY(-3px); box-shadow: -14px 0 54px -16px rgba(150,112,255,.75), 14px 0 54px -16px rgba(240,180,90,.70), 0 0 110px rgba(120,90,220,.16); }
+  .featured:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
   .featured > * { position: relative; z-index: 1; }
-  .featured .label { display: inline-block; font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .18em; color: #ffd166; margin-bottom: 14px; }
-  .featured h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); margin: 0 0 12px; max-width: 920px; }
-  .featured p { font-size: 1.08rem; color: #c9cdea; margin: 0 0 18px; max-width: 660px; }
-  .featured .meta { display: block; }
-  /* The ringed planet rises out of the card's bottom right corner. The middle of the planet sits on the
-     card's bottom edge, so its rings sweep up to the left beneath the text. --pw is the width of its
-     picture; the planet itself is two fifths of that. */
-  .featured .fplanet { position: absolute; z-index: 0; --pw: clamp(300px, 38vw, 550px); width: var(--pw); max-width: none; height: auto;
-    right: calc(var(--pw) * -0.318); bottom: calc(var(--pw) * -0.29); pointer-events: none; }
+  .fpic { display: none; }
+  /* The sky inside the card, holding its picture */
+  .featured .fsky { position: absolute; inset: 0; z-index: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+  /* A card with a picture of its own: the picture stands whole at the right, half the card wide, and melts
+     into the card at its other three edges. The card takes the dark violet of a night sky to match. */
+  .featured.has-art { background: linear-gradient(100deg, rgba(23,14,45,.94), rgba(18,11,37,.92) 55%, rgba(21,13,42,.94)); }
+  .featured.has-art::before { background: linear-gradient(100deg, #f1d590, #b98d45 30%, #9a7ad6 58%, #f0c877); }
+  .fown { position: absolute; right: 0; top: 50%; width: 50cqi; height: auto; max-width: none; transform: translateY(-50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 17%), linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 17%), linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent);
+    mask-composite: intersect; }
+  /* A card without one: the page's stars show through it; over them lie a violet cloud, a gold one and a
+     ringed planet. --pw is the width of the planet's picture (the planet itself is two fifths of that); its
+     middle sits a fifth of the way in from the card's right edge, so the rings run out past the edge. The
+     gold cloud is a larger picture with the planet at its middle. */
+  .fviolet { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+  .fart { position: absolute; --pw: clamp(380px, 56cqi, 620px); width: var(--pw); aspect-ratio: 1200 / 598; right: calc(20cqi - var(--pw) / 2); top: 52%; transform: translateY(-50%); }
+  .fplanet { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .fgold { position: absolute; left: -15.3%; top: 50%; width: 130.6%; max-width: none; height: auto; transform: translateY(-50%); }
+  /* The words keep to the left half */
+  .featured .label { display: flex; align-items: center; gap: .85em; font: 500 clamp(.72rem, 1.62cqi, 1.04rem)/1.2 var(--serif); text-transform: uppercase; letter-spacing: .32em; color: var(--gold); white-space: nowrap; }
+  .featured .label svg { width: 1em; height: 1em; flex: none; fill: #f6dc9c; }
+  .featured .label svg:last-of-type { margin-left: -.32em; } /* the letters' spacing leaves a gap after the last one */
+  .featured .label i { width: 3.4em; height: 1px; flex: none; background: currentColor; opacity: .8; }
+  .featured .rule { display: block; width: clamp(44px, 5.7cqi, 62px); height: 2px; margin: clamp(18px, 3cqi, 34px) 0 clamp(15px, 2.3cqi, 27px); background: var(--gold); }
+  .featured p { font: 400 clamp(1rem, 1.62cqi, 1.1rem)/1.5 var(--serif); color: #ebe4d6; margin: 0 0 clamp(14px, 2.1cqi, 24px); max-width: min(49cqi, max(36.5cqi, 21em)); }
+  .featured h2 { font-family: var(--serif); font-weight: 500; margin: 0; max-width: 49cqi; color: var(--cream); }
+  /* --lead is the width of the gold part's longest word, in units of its own type size (worked out when the
+     site is built): the type is as large as the design asks, or as large as lets that word fit on a line */
+  .featured .lead { display: block; font-size: min(clamp(2.4rem, 8.3cqi, 5.5rem), 46.5cqi / var(--lead, 6)); line-height: 1.04; letter-spacing: -.012em; margin-bottom: .1em; overflow-wrap: break-word;
+    background: linear-gradient(180deg, #f9e09a 12%, #e3b55b 52%, #c38f3a 88%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .featured .rest { display: block; font-size: clamp(1.5rem, 4.7cqi, 3.1rem); line-height: 1.08; letter-spacing: -.012em; }
+  .featured .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: clamp(18px, 3.3cqi, 38px); font: 400 clamp(.95rem, 1.66cqi, 1.1rem)/1.3 var(--serif); letter-spacing: .02em; color: #e2c88f; }
+  .featured .pair { display: inline-flex; align-items: center; gap: .5em; white-space: nowrap; }
+  .featured .ico { width: 1.35em; height: 1.35em; flex: none; fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .featured .meta i { width: 5px; height: 5px; flex: none; border-radius: 50%; background: var(--gold); margin: 0 clamp(3px, .8cqi, 9px); }
+  /* On the narrowest phones the date and the reading time take a line each, without the dot between them */
+  @container (max-width: 335px) { .featured .meta i, .featured .label i { display: none; } }
+  /* Phones and narrow windows: the picture goes on top and the words take the full width beneath it */
+  @media (max-width: 599px) {
+    .featured p, .featured h2 { max-width: none; }
+    .featured .lead { font-size: min(clamp(2.2rem, 14.2cqi, 3.6rem), (100cqi - 48px) / var(--lead, 6)); }
+    .featured .rest { font-size: clamp(1.4rem, 7.4cqi, 1.9rem); }
+    .featured .label i { width: 2em; }
+    .featured.has-art { padding-top: calc(var(--ar, 0.75) * 100cqi - 7cqi); }
+    .fown { left: 0; right: auto; top: 0; width: 100%; transform: none;
+      -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent);
+      -webkit-mask-composite: source-over; mask-composite: add; }
+    .featured.has-planet { padding-top: 46cqi; }
+    .fart { --pw: 118cqi; right: auto; left: calc(50cqi - var(--pw) / 2); top: -6cqi; transform: none; }
+  }
+  /* Wide screens: an article's own card picture is the card, words and all. Its corners are rounded to
+     follow the gold frame drawn inside the picture. */
+  @media (min-width: 860px) {
+    .featured.has-pic { padding: 0; background: #0a0617; border-radius: 26px; border-radius: 2.38cqi; }
+    .featured.has-pic::before, .featured.has-pic > :not(.fpic) { display: none; }
+    .featured.has-pic .fpic { display: block; width: 100%; height: auto; border-radius: inherit; }
+  }
+  /* Browsers from before 2023 do not know the unit cqi. They get the built card in plain sizes. */
+  @supports not (width: 1cqi) {
+    .featured { padding: 34px 26px; }
+    .featured .rule { margin: 20px 0 16px; }
+    .featured p { max-width: 30em; margin-bottom: 16px; }
+    .featured h2 { max-width: none; }
+    .featured .lead { font-size: clamp(2.2rem, 6vw, 4.4rem); }
+    .featured .rest { font-size: clamp(1.4rem, 3.4vw, 2.5rem); }
+    .featured .meta { margin-top: 22px; }
+    .featured .fsky { opacity: .28; }
+    .fown { width: 100%; height: 100%; top: 0; transform: none; object-fit: cover; }
+    .fart { --pw: 520px; right: -150px; }
+  }
 
   .browse-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
   .section-title { font-size: 1.6rem; margin: 0; }
@@ -246,8 +351,6 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
     .hero { display: flex; flex-direction: column; padding-top: 12px; padding-bottom: 10px; min-height: 0; }
     .hero :global(.scene) { position: relative; top: auto; right: auto; width: min(100%, 420px); margin: 0 auto 4px; }
     .hero-copy { max-width: none; }
-    /* room under the text for the planet, which would otherwise sit behind the date */
-    .featured { padding-bottom: calc(clamp(26px, 4vw, 42px) + 48px); }
   }
   @media (max-width: 360px) { .grid { grid-template-columns: 1fr; } }
 </style>

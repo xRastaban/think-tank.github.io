@@ -32,7 +32,16 @@ content:
         type: string
         list: true
       - name: image
-        label: Cover image (optional)
+        label: Cover image (optional; shown at the top of the article and in social media previews)
+        type: image
+      - name: imageAlt
+        label: Cover image described in a sentence (read aloud to people who cannot see it)
+        type: string
+      - name: card
+        label: Featured card picture (optional; a finished card with the title on it, shown on wide screens)
+        type: image
+      - name: cardArt
+        label: Featured card art (optional; the same art without words, shown on phones)
         type: image
       - name: featured
         label: Feature at the top of the home page
