@@ -1,0 +1,45 @@
+# Settings for Pages CMS (https://app.pagescms.org), the browser editor for this site.
+media:
+  input: public/images
+  output: /images
+content:
+  - name: articles
+    label: Articles
+    type: collection
+    path: src/content/articles
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, draft]
+      primary: title
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Summary (shown on the home page and in social media previews)
+        type: text
+        required: true
+      - name: date
+        label: Publish date
+        type: date
+        required: true
+      - name: updated
+        label: Last updated
+        type: date
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: image
+        label: Cover image (optional)
+        type: image
+      - name: featured
+        label: Feature at the top of the home page
+        type: boolean
+      - name: draft
+        label: Draft (hidden from the site until unchecked)
+        type: boolean
+      - name: body
+        label: Article
+        type: rich-text

@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getArticles, fmtDate, readingTime, slugify } from '../lib';
+import { SITE } from '../site.config';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const articles = await getArticles();
+const featured = articles.find((a) => a.data.featured) ?? articles[0];
+const rest = articles.filter((a) => a !== featured);
+const tagCounts = new Map<string, number>();
+articles.forEach((a) => a.data.tags.forEach((t) => tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1)));
+const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
+const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(Boolean).length, 0);
+---
+<Base>
+  <section class="hero wrap">
+    <h1>{SITE.title}</h1>
+    <p class="lede">{SITE.tagline}</p>
+    <div class="stats">
+      <div><strong>{articles.length}</strong><span>{articles.length === 1 ? 'article' : 'articles'}</span></div>
+      <div><strong>{tags.length}</strong><span>topics</span></div>
+      <div><strong>{words.toLocaleString('en-US')}</strong><span>words</span></div>
+      {articles[0] && <div><strong>{articles[0].data.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</strong><span>latest</span></div>}
+    </div>
+  </section>
+
+  {featured && (
+    <section class="wrap">
+      <a class="featured" href={`${base}/articles/${featured.id}/`}>
+        <span class="label">Featured</span>
+        <h2>{featured.data.title}</h2>
+        <p>{featured.data.description}</p>
+        <span class="meta">{fmtDate(featured.data.date)} · {readingTime(featured.body)} min read · Read →</span>
+      </a>
+    </section>
+  )}
+
+  <section class="wrap browse">
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search articles…" aria-label="Search articles" />
+      <div class="chips">
+        <button class="chip active" data-tag="">All</button>
+        {tags.map(([t, n]) => <button class="chip" data-tag={t}>{t} <small>{n}</small></button>)}
+      </div>
+    </div>
+    <h2 class="section-title">All articles</h2>
+    <div class="grid" id="grid">
+      {articles.map((a) => <ArticleCard article={a} base={base} />)}
+    </div>
+    <p id="empty" class="meta" hidden>No articles match that search.</p>
+  </section>
+</Base>
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  const cards = document.querySelectorAll<HTMLElement>('#grid .card');
+  const empty = document.getElementById('empty')!;
+  let tag = new URLSearchParams(location.search).get('tag') ?? '';
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((c) => {
+      const ok = (!term || c.dataset.search!.includes(term)) && (!tag || c.dataset.tags!.split('|').includes(tag));
+      c.hidden = !ok; if (ok) shown++;
+    });
+    chips.forEach((c) => c.classList.toggle('active', c.dataset.tag === tag));
+    empty.hidden = shown > 0;
+  }
+  q.addEventListener('input', apply);
+  chips.forEach((c) => c.addEventListener('click', () => { tag = c.dataset.tag!; apply(); }));
+  apply();
+</script>
+<style>
+  .hero { padding: 64px 20px 32px; }
+  .hero h1 { font-size: clamp(2.4rem, 6vw, 3.8rem); margin: 0 0 10px; }
+  .lede { font-size: 1.2rem; color: var(--muted); margin: 0 0 28px; max-width: 640px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .stats div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; }
+  .stats strong { font-family: var(--serif); font-size: 1.4rem; }
+  .stats span { color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+  .featured { display: block; text-decoration: none; background: var(--ink); color: var(--bg); border-radius: 20px; padding: clamp(26px, 5vw, 48px); margin: 12px 0 40px; transition: transform .15s; }
+  .featured:hover { transform: translateY(-2px); }
+  .featured .label { display: inline-block; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin-bottom: 12px; }
+  .featured h2 { font-size: clamp(1.7rem, 4vw, 2.6rem); margin: 0 0 14px; }
+  .featured p { font-size: 1.08rem; opacity: .85; margin: 0 0 18px; max-width: 720px; }
+  .featured .meta { color: inherit; opacity: .7; }
+  .controls { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; }
+  #q { width: 100%; padding: 13px 16px; font: inherit; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  #q:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font: 500 .88rem var(--sans); padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .chip small { color: var(--muted); margin-left: 2px; }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.active small { color: #fff; opacity: .8; }
+  .section-title { font-size: 1.5rem; margin: 8px 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  @media (max-width: 360px) { .grid { grid-template-columns: 1fr; } }
+</style>

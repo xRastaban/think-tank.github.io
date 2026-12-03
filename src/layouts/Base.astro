@@ -1,0 +1,86 @@
+---
+import { SITE } from '../site.config';
+interface Props { title?: string; description?: string; image?: string; type?: 'website' | 'article'; published?: Date; tags?: string[] }
+const { title, description = SITE.tagline, image = SITE.ogImage, type = 'website', published, tags = [] } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" type="application/rss+xml" title={SITE.title} href={`${base}/rss.xml`} />
+  <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+  <!-- Open Graph (Facebook, LinkedIn, iMessage, Slack, etc.) -->
+  <meta property="og:site_name" content={SITE.title} />
+  <meta property="og:type" content={type} />
+  <meta property="og:title" content={title ?? SITE.title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  {published && <meta property="article:published_time" content={published.toISOString()} />}
+  {tags.map((t) => <meta property="article:tag" content={t} />)}
+  <!-- X / Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title ?? SITE.title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImage} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap row">
+      <a class="brand" href={`${base}/`}>{SITE.title}</a>
+      <nav>
+        <a href={`${base}/`}>Articles</a>
+        <a href={`${base}/about/`}>About</a>
+        <a href={`${base}/rss.xml`}>RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main><slot /></main>
+  <footer class="site-footer">
+    <div class="wrap row">
+      <span>© {new Date().getFullYear()} {SITE.author}</span>
+      <a href={`${base}/rss.xml`}>Subscribe via RSS</a>
+    </div>
+  </footer>
+</body>
+</html>
+<style is:global>
+  :root {
+    --bg: #faf7f2; --surface: #ffffff; --ink: #1d1b18; --muted: #6b645a; --line: #e7e0d5;
+    --accent: #b4532a; --accent-soft: #f6e6dc; --radius: 14px;
+    --serif: 'Fraunces', Georgia, serif; --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16140f; --surface: #1f1c17; --ink: #f0ebe2; --muted: #a39a8c; --line: #332e26; --accent: #e58a5c; --accent-soft: #3a2a20; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 var(--sans); }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .site-header { border-bottom: 1px solid var(--line); padding: 18px 0; background: var(--bg); position: sticky; top: 0; z-index: 10; }
+  .brand { font-family: var(--serif); font-weight: 700; font-size: 1.35rem; text-decoration: none; }
+  nav { display: flex; gap: 20px; font-size: .95rem; }
+  nav a { text-decoration: none; color: var(--muted); }
+  nav a:hover { color: var(--accent); }
+  main { min-height: 70vh; }
+  .site-footer { border-top: 1px solid var(--line); margin-top: 80px; padding: 28px 0; color: var(--muted); font-size: .9rem; }
+  .site-footer a { color: var(--muted); }
+  h1, h2, h3 { font-family: var(--serif); line-height: 1.15; letter-spacing: -0.01em; }
+  .tag { display: inline-block; font-size: .78rem; font-weight: 600; letter-spacing: .02em; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+  .meta { color: var(--muted); font-size: .9rem; }
+</style>

@@ -1,0 +1,63 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ShareButtons from '../../components/ShareButtons.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { getArticles, fmtDate, readingTime } from '../../lib';
+import { SITE } from '../../site.config';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map((a) => ({ params: { slug: a.id }, props: { article: a, all: articles } }));
+}
+const { article, all } = Astro.props;
+const { Content } = await render(article);
+const { title, description, date, updated, tags, image } = article.data;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const url = new URL(Astro.url.pathname, Astro.site).toString();
+const ogImage = image ?? `/og/${article.id}.png`;
+const more = all.filter((a) => a.id !== article.id)
+  .sort((a, b) => b.data.tags.filter((t) => tags.includes(t)).length - a.data.tags.filter((t) => tags.includes(t)).length)
+  .slice(0, 3);
+---
+<Base title={title} description={description} image={ogImage} type="article" published={date} tags={tags}>
+  <article class="post">
+    <header>
+      <div class="tags">{tags.map((t) => <a class="tag" href={`${base}/?tag=${encodeURIComponent(t)}`}>{t}</a>)}</div>
+      <h1>{title}</h1>
+      <p class="dek">{description}</p>
+      <div class="meta">By {SITE.author} · {fmtDate(date)}{updated && ` · Updated ${fmtDate(updated)}`} · {readingTime(article.body)} min read</div>
+    </header>
+    {image && <img class="cover" src={image} alt="" />}
+    <div class="prose"><Content /></div>
+    <ShareButtons url={url} title={title} />
+  </article>
+  {more.length > 0 && (
+    <section class="wrap more">
+      <h2>Keep reading</h2>
+      <div class="grid">{more.map((a) => <ArticleCard article={a} base={base} />)}</div>
+    </section>
+  )}
+  <div class="wrap back"><a href={`${base}/`}>← All articles</a></div>
+</Base>
+<style>
+  .post { max-width: 700px; margin: 0 auto; padding: 56px 20px 0; }
+  .post h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 14px 0 14px; }
+  .dek { font-size: 1.2rem; color: var(--muted); margin: 0 0 14px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cover { width: 100%; border-radius: var(--radius); margin-top: 28px; }
+  .prose { font-size: 1.1rem; line-height: 1.8; margin: 36px 0 40px; }
+  .prose :global(p) { margin: 0 0 1.25em; }
+  .prose :global(blockquote) { margin: 1.6em 0; padding: 4px 0 4px 22px; border-left: 3px solid var(--accent); font-family: var(--serif); font-size: 1.15rem; color: var(--ink); }
+  .prose :global(blockquote p) { margin: 0; }
+  .prose :global(img) { max-width: 100%; border-radius: 10px; }
+  .prose :global(a) { color: var(--accent); }
+  .prose :global(h2) { margin: 1.8em 0 .6em; }
+  .prose :global(ol), .prose :global(ul) { padding-left: 1.3em; margin: 0 0 1.25em; }
+  .prose :global(li) { margin-bottom: .5em; }
+  .more { margin-top: 64px; }
+  .more h2 { font-size: 1.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .back { margin-top: 40px; }
+  .back a { color: var(--accent); text-decoration: none; font-weight: 500; }
+</style>

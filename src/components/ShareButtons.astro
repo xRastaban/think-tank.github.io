@@ -1,0 +1,31 @@
+---
+const { url, title } = Astro.props;
+const u = encodeURIComponent(url);
+const t = encodeURIComponent(title);
+const links = [
+  { name: 'X', href: `https://x.com/intent/post?url=${u}&text=${t}` },
+  { name: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+  { name: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+  { name: 'Reddit', href: `https://www.reddit.com/submit?url=${u}&title=${t}` },
+  { name: 'Email', href: `mailto:?subject=${t}&body=${u}` },
+];
+---
+<div class="share">
+  <span>Share</span>
+  {links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.name}</a>)}
+  <button type="button" data-url={url} class="copy">Copy link</button>
+</div>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.share .copy').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const url = b.dataset.url!;
+      if (navigator.share) { try { await navigator.share({ url }); return; } catch {} }
+      try { await navigator.clipboard.writeText(url); b.textContent = 'Copied!'; setTimeout(() => (b.textContent = 'Copy link'), 1800); } catch {}
+    }));
+</script>
+<style>
+  .share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .share span { font-weight: 600; margin-right: 6px; }
+  .share a, .share button { font: 500 .88rem var(--sans); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; cursor: pointer; }
+  .share a:hover, .share button:hover { border-color: var(--accent); color: var(--accent); }
+</style>
