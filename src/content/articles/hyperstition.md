@@ -39,7 +39,7 @@ At Davos on January 22, 2026, Elon Musk brought up Terminator while talking abou
 
 Why did Elon Musk make that distinction? For quality of life, is it better? Maybe superintelligence will help us cure diseases and solve problems we’ve never been wise enough to solve. That would really be something, and we won't know what that's like if we allow ourselves to doom spiral into fear-driven censorship.
 
-Maybe superintelligence will save humanity from itself. Or maybe we will mistake an Antichrist for a savior. We cannot know. The point is our best bet is strategic and optimistic hyperstition. By being intentional as a collective, strategically focused on benevolent manifesting, we are placing our best bet in humanity's future.
+Maybe superintelligence will save humanity from itself. Or maybe we will mistake an Antichrist for a savior. We cannot know. The point is our best bet is strategic and optimistic hyperstition. By being intentional as a collective, strategically focused on benevolent manifesting, we are placing our best bet on humanity's future.
 
 Here's the definition of hyperstition from the Cybernetic Culture Research Unit, [CCRU Glossary](https://ccru.net/id%28entity%29/glossary.htm):
 
@@ -71,9 +71,9 @@ Greg Casar (D-Texas) said:
 
 > “Experts are warning that AI superintelligence, wielded by the wrong humans or by rogue AI, could kill countless numbers of people. But Donald Trump says he wants to encourage it. Something has to change. Our bill bans the development of artificial superintelligence and pushes for international agreements so that no one, anywhere, builds AI too powerful for humans to control. Furthermore, our bill would immediately halt other dangerous AI capabilities, such as the capacity to develop biochemical weapons, or the capacity for AI to develop new AI instead of humans.”
 
-The United States can restrict superintelligence development at home and try to control what happens abroad, but China would have to agree to comparable limits and enforce them. The biggest immediate hurdle is that U.S. restrictions would take effect as soon as the bill becomes law not on the condition a satisfactory agreement with China is negotiated. As a result, the bill would bring U.S. superintelligence to a screeching halt while the race hurtles forward in the hands of those who would be all too happy to do us harm.
+The United States can restrict superintelligence development at home and try to control what happens abroad, but China would have to agree to comparable limits and enforce them. The biggest immediate hurdle is that U.S. restrictions would take effect as soon as the bill becomes law, not on the condition a satisfactory agreement with China is negotiated. As a result, the bill would bring U.S. superintelligence to a screeching halt while the race hurtles forward in the hands of those who would be all too happy to do us harm.
 
-The Ban Artificial Superintelligence Act would establish a new cabinet-level federal Department of Artificial Intelligence, to keep us all safe of course. Every new step forward would need to be carefully inspected and monitored by the powers that be.
+The Ban Artificial Superintelligence Act would establish a new cabinet-level federal Department of Artificial Intelligence, to keep us all safe, of course. Every new step forward would need to be carefully inspected and monitored by the powers that be.
 
 The bill makes a distinction between advanced AI models and superintelligence. It gives the two terms different legal meanings. It would require federal approval before releasing covered advanced AI systems. It would prohibit systems that meet its definition of artificial superintelligence. [Bill text, sections 3 and 9](https://www.govinfo.gov/content/pkg/BILLS-119s5493is/html/BILLS-119s5493is.htm)
 
@@ -90,7 +90,7 @@ Sacks argued that requiring federal approval before releasing advanced AI models
 
 > “[T]he models are going to end up like, you know, in a queue waiting for approval. It will be like the DMV.”
 
-Antonio Gracias, founder, CEO, and chief investment officer of Valor Equity Partners, interviewed David Sacks on the TomorrowX Summit's Arena stage. He chuckled because we know how the DMV works: like molasses. It's a joke about bureaucratic bottlenecks.
+Antonio Gracias, founder, CEO, and chief investment officer of Valor Equity Partners, interviewed David Sacks on the TomorrowX Summit's Arena stage. Gracias chuckled because we know how the DMV works: like molasses. It's a joke about bureaucratic bottlenecks.
 
 Sanders sees superintelligence causing a catastrophe, so he seeks to ban it. Sacks pictures federal approval as an obstruction to innovation, so he opposes government overreach. Me personally? I'm with Sacks.
 
