@@ -2,7 +2,7 @@
 title: "Hyperstition: How Our Stories About Superintelligence May Shape What It Becomes"
 description: "Hyperstition is a deliberately engineered (or emergent) fiction or cultural idea that propagates through feedback loops until it reshapes reality."
 date: 2026-10-11
-updated: 2026-11-22
+updated: 2026-12-03
 tags: ["AI", "Superintelligence", "Policy"]
 image: /images/hyperstition.jpg
 imageAlt: "People walk a glowing golden path toward a shining city, beneath a luminous lotus and a golden bee."
@@ -15,15 +15,15 @@ Years ago, I was driving in the fast lane with a woman in the passenger seat whe
 
 I remember thinking, I’m going to die.
 
-The perception of time slowed. I understood that I couldn’t control what happened next. What surprised me later was that I did not panic or otherwise get swallowed by fear. I just calmly watched my life pass before my eyes as a neutral observer. Fortunately, I walked away without a scratch. My friend had a concussion. But we were alive. After decades of reflecting on that accident, I've finally learned that responding with calm, focused intelligence is a gift, no matter the outcome. It's adaptive, and it's transferable.
+The perception of time slowed. I understood that I couldn’t control what happened next. What surprised me later was that I did not panic or otherwise get swallowed by fear. I calmly watched my life pass before my eyes as a neutral observer. Fortunately, I walked away without a scratch. My friend had a concussion. But we were alive. After decades of reflecting on that accident, I’ve finally learned that responding with calm, focused intelligence is a gift, no matter the outcome. It’s adaptive, and it’s transferable.
 
-Why is that response a gift? Because the present moment is eternal. Erase the fourth dimension. Time is slowed, if not halted. You find yourself in the snapshot of the accident frozen in motion.
+Why is that response a gift? Because the present moment is eternal. Erase the fourth dimension. Time evaporates. You find yourself in the snapshot of the accident frozen in motion.
 
 Yep, that’s me. You’re probably wondering how I ended up in this situation.
 
 What would Bruce Lee do? I can tell you without a shred of doubt that he wouldn't scream and shout, "We're all gonna die!" like so many of the talking heads running the world right now. (I'm not saying I'm Brucilla Lee or anything. Just making a point.)
 
-The gift is in the eternal being-in-the-moment. If you're going to die, may as well make it a one-inch punch. The point is living in the moment before death, and then you may find out you survived. That's the frosting on the cake.
+The gift is in the eternal being-in-the-moment. If you’re going to die, may as well make it a one-inch punch. The point is living in the moment before death, and then you may find out you survived. More importantly, panic rhetoric isn’t only insufferable; it’s bound to shape the outcome.
 
 We’ve set the development of superintelligence in motion, and I don’t believe any single government can stop it worldwide. We may already be past the point where anyone can control its direction. The stories we tell about where this is going and how we should respond to it will probably shape the way superintelligence manifests. It trains on what we express, after all.
 
@@ -53,7 +53,7 @@ From Thích Nhất Hạnh, [Plum Village](https://plumvillage.org/5-tips-to-cont
 
 > “Sometimes your joy is the source of your smile, but sometimes your smile can be the source of your joy.”
 
-Thích Nhất Hạnh said if you smile, it will make you happy. Hyperstition is the same concept. When applied to superintelligence and how we optimally relate to it, it means we may not have control anymore but we may be able to shape its direction.
+Hyperstition is the same concept. When applied to superintelligence and how we optimally relate to it, it means we may not have control anymore but we may be able to shape its direction.
 
 What we do have is influence, for good or bad. Being mindful about the value of optimism is key. Our expectations will influence and shape what happens to humanity.
 
