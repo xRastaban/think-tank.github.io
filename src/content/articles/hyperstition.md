@@ -13,13 +13,13 @@ featured: true
 
 Years ago, I was driving in the fast lane with a woman in the passenger seat when a truck hit a car, that car hit another, and the last car hit mine. I slammed into the center divider and spun across the freeway, facing oncoming traffic. I fought the wheel and stood on the brakes. Neither responded.
 
-I remember thinking, I’m going to die.
+I remember thinking, *I’m going to die*.
 
 The perception of time slowed. I understood that I couldn’t control what happened next. What surprised me later was that I did not panic or otherwise get swallowed by fear. I calmly watched my life pass before my eyes as a neutral observer. Fortunately, I walked away without a scratch. My friend had a concussion. But we were alive. After decades of reflecting on that accident, I’ve finally learned that responding with calm, focused intelligence is a gift, no matter the outcome. It’s adaptive, and it’s transferable.
 
 Why is that response a gift? Because the present moment is eternal. Erase the fourth dimension. Time evaporates. You find yourself in the snapshot of the accident frozen in motion.
 
-Yep, that’s me. You’re probably wondering how I ended up in this situation.
+*Yep, that’s me. You’re probably wondering how I ended up in this situation.*
 
 What would Bruce Lee do? I can tell you without a shred of doubt that he wouldn't scream and shout, "We're all gonna die!" like so many of the talking heads running the world right now. (I'm not saying I'm Brucilla Lee or anything. Just making a point.)
 
@@ -39,7 +39,7 @@ At Davos on January 22, 2026, Elon Musk brought up Terminator while talking abou
 
 Why did Elon Musk make that distinction? For quality of life, is it better? Maybe superintelligence will help us cure diseases and solve problems we’ve never been wise enough to solve. That would really be something, and we won't know what that's like if we allow ourselves to doom spiral into fear-driven censorship.
 
-Maybe superintelligence will save humanity from itself. Or maybe we will mistake an Antichrist for a savior. We cannot know. The point is our best bet is strategic and optimistic hyperstition. By being intentional as a collective, strategically focused on benevolent manifesting, we are placing our best bet on humanity's future.
+Maybe superintelligence will save humanity from itself. Or maybe we will mistake an Antichrist for a savior. We cannot know. The point is our best bet is strategic and optimistic *hyperstition*. By being intentional as a collective, strategically focused on benevolent manifesting, we are placing our best bet on humanity's future.
 
 Here's the definition of hyperstition from the Cybernetic Culture Research Unit, [CCRU Glossary](https://ccru.net/id%28entity%29/glossary.htm):
 
@@ -63,7 +63,7 @@ In his [September 23 announcement](https://www.sanders.senate.gov/press-releases
 
 > “When you are racing towards a cliff, you don’t just ease up on the gas pedal. You hit the brakes. When the future of humanity is at stake, we cannot let a handful of Big Tech CEOs write their own rules. Scientists have been clear: AI is an existential threat to humanity. It must be treated as such. This legislation will permanently ban the development of artificial superintelligence and would put in place an immediate pause on advanced AI development until we have clear safety rules in place—developed by the most knowledgeable scientists in our country. Congress must act now before it is too late.”
 
-Sorry, Bernie, the brakes don't work.
+*Sorry, Bernie, the brakes don't work.*
 
 I'm not arguing for which way you should lean in politics, and I'm not saying there isn't some wisdom in Bernie's attempt to stop the car accident. Optimism has its own danger if it leads us to disregard warnings. I'm saying stopping the development of superintelligence worldwide is not realistic. So, stopping it in the United States would hobble innovation here while development accelerates elsewhere.
 
@@ -98,7 +98,7 @@ Notice how the people who want to ban superintelligence aren't talking about the
 
 If the world is really ending, we don't want to get stuck in line at the DMV, waiting for permission to grab our bug-out bags.
 
-How fast would Bruce Lee get to his bug-out bag? Same way as Neo. There is no bug-out bag.
+How fast would Bruce Lee get to his bug-out bag? Same way as Neo. *There is no bug-out bag*.
 
 We’re already spinning across the freeway. We don’t know where we’ll land.
 
