@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
-import { getArticles, fmtDate, readingTime, withBase } from '../../lib';
+import { getArticles, showsList, fmtDate, readingTime, withBase } from '../../lib';
 import { isLocal, pictureSize } from '../../pictures';
 import { SITE } from '../../site.config';
 
@@ -19,6 +19,9 @@ const url = new URL(Astro.url.pathname, Astro.site).toString();
 // Link previews show the article's cover image, cut to preview shape, or a drawn card when it has none
 const ogImage = image ? (isLocal(image) ? `/og/${article.id}.jpg` : image) : `/og/${article.id}.png`;
 const coverSize = await pictureSize(image);
+// While the home page has no list of articles (see showsList), the topics here are plain labels instead of
+// links into that list, and the link at the foot of the page says where it really leads
+const list = showsList(all);
 const more = all.filter((a) => a.id !== article.id)
   .sort((a, b) => b.data.tags.filter((t) => tags.includes(t)).length - a.data.tags.filter((t) => tags.includes(t)).length)
   .slice(0, 3);
@@ -28,7 +31,9 @@ const more = all.filter((a) => a.id !== article.id)
     <img class="moon" src={withBase('/images/moon.webp')} alt="" width="720" height="720" decoding="async" />
     {image && <img class="cover" src={withBase(image)} alt={imageAlt ?? ''} {...coverSize} decoding="async" />}
     <header>
-      <div class="tags">{tags.map((t) => <a class="tag" href={`${base}/?tag=${encodeURIComponent(t)}`}>{t}</a>)}</div>
+      <div class="tags">{tags.map((t) => list
+        ? <a class="tag" href={`${base}/?tag=${encodeURIComponent(t)}`}>{t}</a>
+        : <span class="tag">{t}</span>)}</div>
       <h1>{title}</h1>
       <p class="dek">{description}</p>
       <div class="meta">By {SITE.author} · {fmtDate(date)}{updated && ` · Updated ${fmtDate(updated)}`} · {readingTime(article.body)} min read</div>
@@ -42,7 +47,7 @@ const more = all.filter((a) => a.id !== article.id)
       <div class="grid">{more.map((a) => <ArticleCard article={a} base={base} />)}</div>
     </section>
   )}
-  <div class="wrap back"><a href={`${base}/`}>← All articles</a></div>
+  <div class="wrap back"><a href={`${base}/`}>{list ? '← All articles' : '← Home'}</a></div>
 </Base>
 <style>
   .post { position: relative; max-width: 720px; margin: 0 auto; padding: 64px 20px 0; }

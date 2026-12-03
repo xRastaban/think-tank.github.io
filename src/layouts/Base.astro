@@ -1,12 +1,13 @@
 ---
 import { SITE } from '../site.config';
-import { withBase } from '../lib';
+import { withBase, copyrightLine } from '../lib';
 interface Props { title?: string; description?: string; image?: string; type?: 'website' | 'article'; published?: Date; tags?: string[] }
 const { title, description = SITE.tagline, image = SITE.ogImage, type = 'website', published, tags = [] } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(withBase(image), Astro.site);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const [owner, rights] = await copyrightLine();
 ---
 <!doctype html>
 <html lang="en">
@@ -55,7 +56,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <main><slot /></main>
   <footer class="site-footer">
     <div class="wrap row">
-      <span>© {new Date().getFullYear()} {SITE.author}</span>
+      <span>{owner} <span class="together">{rights}</span></span>
       <a href={`${base}/rss.xml`}>Subscribe via RSS</a>
     </div>
     <slot name="credit" />
@@ -203,7 +204,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; background: var(--bg); color-scheme: dark; }
-  body { margin: 0; background: transparent; color: var(--ink); font: 17px/1.65 var(--sans); overflow-x: hidden; }
+  /* The page is at least as tall as the window, with the footer at its foot however little is above it */
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: transparent; color: var(--ink); font: 17px/1.65 var(--sans); overflow-x: hidden; }
   .stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
   .nebula { position: fixed; inset: -20%; z-index: -2; pointer-events: none;
     background:
@@ -222,9 +224,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   nav a { text-decoration: none; color: var(--muted); transition: color .15s; }
   nav a:hover { color: var(--ink); }
   /* The Earth and its sun hang past the page's column; anything beyond the window's edge is cut off here. */
-  main { min-height: 70vh; overflow-x: hidden; overflow-x: clip; }
+  main { flex: 1 0 auto; overflow-x: hidden; overflow-x: clip; }
   .site-footer { border-top: 1px solid var(--line); margin-top: 96px; padding: 28px 0; color: var(--muted); font-size: .88rem; }
   .site-footer a { color: var(--muted); }
+  .site-footer .together { white-space: nowrap; }
   .site-footer .credit { margin: 12px auto 0; font-size: .76rem; opacity: .75; }
   h1, h2, h3 { font-family: var(--display); line-height: 1.12; letter-spacing: -0.02em; }
   .tag { display: inline-block; font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #c4bbff; border: 1px solid rgba(139,123,255,.25); text-decoration: none; }

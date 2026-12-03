@@ -10,6 +10,9 @@ export const SITE = {
   // The one-sentence description used in link previews, search results and the RSS feed.
   tagline: 'Essays and ideas on where we are headed.',
   author: 'Alison',
+  // The name in the copyright line at the foot of every page: "© 2026 Alison Wattles. All rights reserved."
+  // The year looks after itself (see copyrightLine in src/lib.ts).
+  copyright: 'Alison Wattles',
   bio: 'Writer. Thinking out loud about superintelligence, culture, and the stories we tell ourselves.',
   ogImage: '/og-default.png',
 };

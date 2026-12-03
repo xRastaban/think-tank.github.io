@@ -1,8 +1,23 @@
 import { getCollection } from 'astro:content';
+import { SITE } from './site.config';
 
 export async function getArticles() {
   const all = await getCollection('articles', ({ data }) => !data.draft);
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+// The home page lists every article under its featured card, with a search box and topic buttons. While
+// there is only one article that list would just repeat the card above it, so it is left out, and nothing
+// on the site links to it. It comes back by itself when a second article is published.
+export const showsList = (articles: unknown[]) => articles.length > 1;
+
+// The copyright line at the foot of every page and in the RSS feed, as its two sentences: "© 2026 Alison
+// Wattles." and "All rights reserved." The year is the one the earliest article was published in. When the
+// site is built in a later year it becomes a span of years, as in "2026–2027".
+export async function copyrightLine() {
+  const now = new Date().getFullYear();
+  const first = Math.min(now, ...(await getArticles()).map((a) => a.data.date.getUTCFullYear()));
+  return [`© ${first < now ? `${first}–${now}` : now} ${SITE.copyright}.`, 'All rights reserved.'];
 }
 
 export const slugify = (s: string) =>

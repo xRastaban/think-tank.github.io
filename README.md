@@ -14,6 +14,8 @@ Until then publishing is switched off: see the note at the top of `.github/workf
 
 Tick **Draft** to save without publishing. Tick **Feature** to pin it at the top of the home page, as the featured card.
 
+While there is only one article, the home page shows it on the featured card and nothing more. The list of all articles, with its search box and topic buttons, appears by itself when a second article is published.
+
 ### Option B: on GitHub
 1. Open `src/content/articles/` on github.com and click **Add file → Create new file**.
 2. Name it something short like `my-new-article.md`. That name becomes the link: `/articles/my-new-article/`.
@@ -50,6 +52,8 @@ Readers can follow along via RSS at `/rss.xml`.
 
 ## Change the site name, headline or bio
 Edit `src/site.config.ts`. The home page's big headline is `headline`, and the line under it is `kind`: it says `Essays` now, and becomes `Essays & Stories` by changing that one line.
+
+The line at the foot of every page reads `© 2026 Alison Wattles. All rights reserved.` The name in it is `copyright` in the same file. The year is the one the earliest article was published in, and from the next year on it becomes a span, such as `2026–2027`.
 
 ## For developers
 `npm install`, `npm run dev`, `npm run build`. Built with Astro, deployed by `.github/workflows/deploy.yml` to GitHub Pages.

@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import SpaceScene from '../components/SpaceScene.astro';
-import { getArticles, fmtDate, readingTime, withBase } from '../lib';
+import { getArticles, showsList, fmtDate, readingTime, withBase } from '../lib';
 import { pictureSize } from '../pictures';
 import { SITE } from '../site.config';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -25,6 +25,8 @@ const art = featured?.data.cardArt ?? featured?.data.image;
 const cardSize = await pictureSize(card);
 const artSize = await pictureSize(art);
 const mins = featured ? readingTime(featured.body) : 0;
+// The list of all articles under the card: only once there is more than one (see showsList)
+const list = showsList(articles);
 const tagCounts = new Map<string, number>();
 articles.forEach((a) => a.data.tags.forEach((t) => tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1)));
 const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
@@ -79,20 +81,22 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
     </section>
   )}
 
-  <section class="wrap browse front">
-    <div class="browse-head">
-      <h2 class="section-title">All articles</h2>
-      <input id="q" type="search" placeholder="Search the archive…" aria-label="Search articles" />
-    </div>
-    <div class="chips">
-      <button class="chip active" data-tag="">All</button>
-      {tags.map(([t, n]) => <button class="chip" data-tag={t}>{t} <small>{n}</small></button>)}
-    </div>
-    <div class="grid" id="grid">
-      {articles.map((a) => <ArticleCard article={a} base={base} />)}
-    </div>
-    <p id="empty" class="meta" hidden>Nothing out here matches that search.</p>
-  </section>
+  {list && (
+    <section class="wrap browse front">
+      <div class="browse-head">
+        <h2 class="section-title">All articles</h2>
+        <input id="q" type="search" placeholder="Search the archive…" aria-label="Search articles" />
+      </div>
+      <div class="chips">
+        <button class="chip active" data-tag="">All</button>
+        {tags.map(([t, n]) => <button class="chip" data-tag={t}>{t} <small>{n}</small></button>)}
+      </div>
+      <div class="grid" id="grid">
+        {articles.map((a) => <ArticleCard article={a} base={base} />)}
+      </div>
+      <p id="empty" class="meta" hidden>Nothing out here matches that search.</p>
+    </section>
+  )}
   <p slot="credit" class="wrap credit">Earth imagery: NASA Earth Observatory (Blue Marble, Earth at Night). Clouds: Tom Patterson, shadedrelief.com. Moon: NASA's Scientific Visualization Studio.</p>
 </Base>
 <script>
@@ -177,24 +181,28 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
       picture.addEventListener('load', () => place(0));
     }
   }
-  const q = document.getElementById('q') as HTMLInputElement;
-  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
-  const cards = document.querySelectorAll<HTMLElement>('#grid .card');
-  const empty = document.getElementById('empty')!;
-  let tag = new URLSearchParams(location.search).get('tag') ?? '';
-  function apply() {
-    const term = q.value.trim().toLowerCase();
-    let shown = 0;
-    cards.forEach((c) => {
-      const ok = (!term || c.dataset.search!.includes(term)) && (!tag || c.dataset.tags!.split('|').includes(tag));
-      c.hidden = !ok; if (ok) shown++;
-    });
-    chips.forEach((c) => c.classList.toggle('active', c.dataset.tag === tag));
-    empty.hidden = shown > 0;
+  // The search box and topic buttons of the list of all articles. The list is only on the page once there
+  // is more than one article.
+  const q = document.getElementById('q') as HTMLInputElement | null;
+  if (q) {
+    const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+    const cards = document.querySelectorAll<HTMLElement>('#grid .card');
+    const empty = document.getElementById('empty')!;
+    let tag = new URLSearchParams(location.search).get('tag') ?? '';
+    const apply = () => {
+      const term = q.value.trim().toLowerCase();
+      let shown = 0;
+      cards.forEach((c) => {
+        const ok = (!term || c.dataset.search!.includes(term)) && (!tag || c.dataset.tags!.split('|').includes(tag));
+        c.hidden = !ok; if (ok) shown++;
+      });
+      chips.forEach((c) => c.classList.toggle('active', c.dataset.tag === tag));
+      empty.hidden = shown > 0;
+    };
+    q.addEventListener('input', apply);
+    chips.forEach((c) => c.addEventListener('click', () => { tag = c.dataset.tag!; apply(); }));
+    apply();
   }
-  q.addEventListener('input', apply);
-  chips.forEach((c) => c.addEventListener('click', () => { tag = c.dataset.tag!; apply(); }));
-  apply();
 </script>
 <style>
   /* Layers, back to front: stars, then the Earth and Moon, then the ship, then text and cards. */
