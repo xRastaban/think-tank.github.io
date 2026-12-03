@@ -43,3 +43,12 @@ Edit `src/site.config.ts`.
 
 ## For developers
 `npm install`, `npm run dev`, `npm run build`. Built with Astro, deployed by `.github/workflows/deploy.yml` to GitHub Pages.
+
+## Credits
+The Earth on the home page is drawn from public-domain imagery:
+
+- Day side: NASA Blue Marble (NASA Earth Observatory).
+- City lights: NASA Earth at Night (NASA Earth Observatory).
+- Clouds and the land/water mask: Natural Earth III by Tom Patterson, www.shadedrelief.com. Its terms of use place all Natural Earth III data and images in the public domain. The cloud map derives from the one NASA released with Blue Marble in 2002.
+
+The NASA maps were taken from the open-source [three-globe](https://github.com/vasturiano/three-globe) package, and the Natural Earth III maps from the [webgl-earth](https://github.com/turban/webgl-earth) project. `scripts/make-earth-textures.py` resizes them into the four files in `public/textures/`.

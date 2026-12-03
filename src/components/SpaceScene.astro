@@ -1,5 +1,17 @@
 ---
-// Decorative scene: sun, Earth and drifting asteroids.
+// Decorative scene: the sun, a rotating Earth rendered from real satellite imagery, and drifting asteroids.
+import { withBase } from '../lib';
+const tex = (name: string) => withBase(`/textures/earth-${name}.jpg`);
+
+// A simple drawn Earth. It shows for a moment while the imagery loads (as a plain blue globe),
+// and in full only if the browser cannot run the 3D version.
+const land = [
+  'M20 190 C40 175 80 172 100 185 C112 195 105 210 92 215 C85 225 78 240 70 250 C62 252 55 245 50 235 C40 225 28 215 20 205 Z',
+  'M70 252 C78 258 85 262 92 270 C100 280 98 295 90 310 C84 322 78 330 74 334 C70 322 68 305 66 290 C62 275 64 262 70 252 Z',
+  'M110 175 C120 170 130 172 132 180 C128 188 118 190 112 185 Z',
+  'M165 200 C175 190 192 188 200 196 C204 204 198 210 190 212 C200 216 210 222 214 235 C218 252 212 270 204 285 C198 298 190 308 184 304 C178 292 176 278 170 268 C160 260 156 246 160 232 C162 220 160 210 165 200 Z',
+];
+const clouds = [[30, 198, 26], [112, 238, 30], [56, 286, 22], [176, 181, 28], [120, 320, 26], [66, 224, 18]];
 ---
 <div class="scene" aria-hidden="true">
   <svg viewBox="0 0 520 440" xmlns="http://www.w3.org/2000/svg">
@@ -10,37 +22,21 @@
       <radialGradient id="corona" cx="50%" cy="50%" r="50%">
         <stop offset="40%" stop-color="#ffb347" stop-opacity=".35" /><stop offset="100%" stop-color="#ff7b39" stop-opacity="0" />
       </radialGradient>
-      <radialGradient id="planet" cx="35%" cy="30%" r="75%">
-        <stop offset="0%" stop-color="#b9a6ff" /><stop offset="45%" stop-color="#6d4fe0" /><stop offset="100%" stop-color="#1c1250" />
-      </radialGradient>
-      <linearGradient id="ring" x1="0" x2="1">
-        <stop offset="0%" stop-color="#3fd0ff" stop-opacity="0" /><stop offset="30%" stop-color="#9fe8ff" stop-opacity=".85" /><stop offset="70%" stop-color="#c4bbff" stop-opacity=".85" /><stop offset="100%" stop-color="#8b7bff" stop-opacity="0" />
-      </linearGradient>
       <radialGradient id="moon" cx="35%" cy="30%" r="75%">
         <stop offset="0%" stop-color="#f4f6ff" /><stop offset="60%" stop-color="#aab2d4" /><stop offset="100%" stop-color="#4a5175" />
       </radialGradient>
-      <radialGradient id="flame" cx="50%" cy="0%" r="100%">
-        <stop offset="0%" stop-color="#fff2b3" /><stop offset="50%" stop-color="#ff9a3d" /><stop offset="100%" stop-color="#ff4d2e" stop-opacity="0" />
-      </radialGradient>
-      <radialGradient id="night" cx="50%" cy="50%" r="50%" fx="72%" fy="28%">
-        <stop offset="62%" stop-color="#000" /><stop offset="88%" stop-color="#fff" />
-      </radialGradient>
-      <mask id="nightside"><circle cx="250" cy="250" r="90" fill="url(#night)" /></mask>
       <clipPath id="planetClip"><circle cx="250" cy="250" r="90" /></clipPath>
       <radialGradient id="ocean" cx="62%" cy="34%" r="80%">
-        <stop offset="0%" stop-color="#5cc2ff" /><stop offset="45%" stop-color="#1f78d8" /><stop offset="100%" stop-color="#0a2a6e" />
+        <stop offset="0%" stop-color="#3f8fe0" /><stop offset="45%" stop-color="#1657b0" /><stop offset="100%" stop-color="#071d52" />
       </radialGradient>
       <radialGradient id="shade" cx="50%" cy="50%" r="50%" fx="72%" fy="28%">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity=".18" /><stop offset="40%" stop-color="#ffffff" stop-opacity="0" />
+        <stop offset="0%" stop-color="#ffffff" stop-opacity=".14" /><stop offset="40%" stop-color="#ffffff" stop-opacity="0" />
         <stop offset="78%" stop-color="#020617" stop-opacity=".55" /><stop offset="100%" stop-color="#01030d" stop-opacity=".92" />
       </radialGradient>
       <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-        <stop offset="76%" stop-color="#6fd0ff" stop-opacity="0" /><stop offset="81%" stop-color="#7fd6ff" stop-opacity=".55" />
-        <stop offset="88%" stop-color="#3aa0ff" stop-opacity=".18" /><stop offset="100%" stop-color="#3aa0ff" stop-opacity="0" />
+        <stop offset="76%" stop-color="#6fd0ff" stop-opacity="0" /><stop offset="81%" stop-color="#7fd6ff" stop-opacity=".5" />
+        <stop offset="88%" stop-color="#3aa0ff" stop-opacity=".16" /><stop offset="100%" stop-color="#3aa0ff" stop-opacity="0" />
       </radialGradient>
-      <linearGradient id="rim" x1="1" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#c8f0ff" stop-opacity=".95" /><stop offset="55%" stop-color="#7fd6ff" stop-opacity=".25" /><stop offset="100%" stop-color="#7fd6ff" stop-opacity="0" />
-      </linearGradient>
     </defs>
 
     <!-- Sun -->
@@ -49,83 +45,371 @@
       <circle cx="430" cy="80" r="58" fill="url(#sun)" />
     </g>
 
-    <!-- Earth -->
-    <g class="planet">
+    <!-- Drawn Earth: placeholder while loading, full fallback without WebGL -->
+    <g class="earth-svg" transform="translate(235 255) scale(1.389) translate(-250 -250)">
       <circle cx="250" cy="250" r="112" fill="url(#halo)" />
       <circle cx="250" cy="250" r="90" fill="url(#ocean)" />
-      <g clip-path="url(#planetClip)">
+      <g class="detail" clip-path="url(#planetClip)">
         <g transform="translate(160 0)">
-          <g class="spin-land" fill="#4f9d55">
-            <g><path d="M20 190 C40 175 80 172 100 185 C112 195 105 210 92 215 C85 225 78 240 70 250 C62 252 55 245 50 235 C40 225 28 215 20 205 Z" />
-            <path d="M70 252 C78 258 85 262 92 270 C100 280 98 295 90 310 C84 322 78 330 74 334 C70 322 68 305 66 290 C62 275 64 262 70 252 Z" />
-            <path d="M110 175 C120 170 130 172 132 180 C128 188 118 190 112 185 Z" />
-            <path d="M165 200 C175 190 192 188 200 196 C204 204 198 210 190 212 C200 216 210 222 214 235 C218 252 212 270 204 285 C198 298 190 308 184 304 C178 292 176 278 170 268 C160 260 156 246 160 232 C162 220 160 210 165 200 Z" />
-            <path d="M205 185 C230 172 270 170 300 180 C318 186 330 196 322 208 C312 216 300 214 292 224 C282 236 270 238 262 230 C252 222 240 226 232 218 C222 212 210 208 205 198 Z" />
-            <path d="M252 230 C258 236 262 246 258 254 C252 248 248 240 252 230 Z" />
-            <path d="M290 270 C302 262 320 264 328 274 C330 284 320 292 306 290 C296 290 288 282 290 270 Z" />
-            <ellipse cx="185" cy="232" rx="20" ry="9" fill="#d9bc7c" opacity=".85" />
-            <ellipse cx="308" cy="278" rx="11" ry="6" fill="#d4a86a" opacity=".8" />
-            <ellipse cx="45" cy="205" rx="14" ry="6" fill="#3f7f45" opacity=".8" /></g>
-            <g transform="translate(360 0)"><path d="M20 190 C40 175 80 172 100 185 C112 195 105 210 92 215 C85 225 78 240 70 250 C62 252 55 245 50 235 C40 225 28 215 20 205 Z" />
-            <path d="M70 252 C78 258 85 262 92 270 C100 280 98 295 90 310 C84 322 78 330 74 334 C70 322 68 305 66 290 C62 275 64 262 70 252 Z" />
-            <path d="M110 175 C120 170 130 172 132 180 C128 188 118 190 112 185 Z" />
-            <path d="M165 200 C175 190 192 188 200 196 C204 204 198 210 190 212 C200 216 210 222 214 235 C218 252 212 270 204 285 C198 298 190 308 184 304 C178 292 176 278 170 268 C160 260 156 246 160 232 C162 220 160 210 165 200 Z" />
-            <path d="M205 185 C230 172 270 170 300 180 C318 186 330 196 322 208 C312 216 300 214 292 224 C282 236 270 238 262 230 C252 222 240 226 232 218 C222 212 210 208 205 198 Z" />
-            <path d="M252 230 C258 236 262 246 258 254 C252 248 248 240 252 230 Z" />
-            <path d="M290 270 C302 262 320 264 328 274 C330 284 320 292 306 290 C296 290 288 282 290 270 Z" />
-            <ellipse cx="185" cy="232" rx="20" ry="9" fill="#d9bc7c" opacity=".85" />
-            <ellipse cx="308" cy="278" rx="11" ry="6" fill="#d4a86a" opacity=".8" />
-            <ellipse cx="45" cy="205" rx="14" ry="6" fill="#3f7f45" opacity=".8" /></g>
-          </g>
-          <g class="spin-clouds" fill="#ffffff" opacity=".62">
-            <g><ellipse cx="11" cy="196" rx="10" ry="3.2" /><ellipse cx="27" cy="197" rx="7" ry="4.3" /><ellipse cx="39" cy="198" rx="7" ry="3.2" /><ellipse cx="57" cy="200" rx="8" ry="3.6" /><ellipse cx="96" cy="241" rx="10" ry="4.0" /><ellipse cx="112" cy="235" rx="11" ry="3.7" /><ellipse cx="121" cy="236" rx="9" ry="5.0" /><ellipse cx="135" cy="238" rx="10" ry="3.9" /><ellipse cx="151" cy="235" rx="7" ry="3.5" /><ellipse cx="41" cy="286" rx="9" ry="4.5" /><ellipse cx="56" cy="285" rx="11" ry="4.7" /><ellipse cx="72" cy="286" rx="10" ry="5.2" /><ellipse cx="151" cy="179" rx="12" ry="3.3" /><ellipse cx="165" cy="182" rx="8" ry="4.2" /><ellipse cx="178" cy="181" rx="11" ry="4.4" /><ellipse cx="199" cy="179" rx="10" ry="4.5" /><ellipse cx="212" cy="262" rx="11" ry="5.4" /><ellipse cx="227" cy="263" rx="7" ry="4.8" /><ellipse cx="244" cy="265" rx="11" ry="3.7" /><ellipse cx="258" cy="263" rx="7" ry="4.2" /><ellipse cx="272" cy="260" rx="7" ry="4.9" /><ellipse cx="260" cy="202" rx="9" ry="5.2" /><ellipse cx="274" cy="204" rx="10" ry="5.2" /><ellipse cx="293" cy="206" rx="8" ry="4.0" /><ellipse cx="299" cy="304" rx="12" ry="3.4" /><ellipse cx="313" cy="300" rx="8" ry="4.2" /><ellipse cx="331" cy="301" rx="7" ry="4.0" /><ellipse cx="344" cy="302" rx="12" ry="4.7" /><ellipse cx="120" cy="321" rx="10" ry="3.1" /><ellipse cx="139" cy="322" rx="11" ry="5.0" /><ellipse cx="152" cy="319" rx="8" ry="4.6" /><ellipse cx="167" cy="317" rx="8" ry="3.4" /><ellipse cx="324" cy="233" rx="7" ry="3.4" /><ellipse cx="334" cy="235" rx="7" ry="5.2" /><ellipse cx="348" cy="234" rx="8" ry="3.9" /><ellipse cx="59" cy="223" rx="11" ry="5.5" /><ellipse cx="70" cy="225" rx="7" ry="3.3" /><ellipse cx="79" cy="224" rx="11" ry="3.4" /><ellipse cx="187" cy="303" rx="10" ry="3.4" /><ellipse cx="204" cy="297" rx="10" ry="5.4" /><ellipse cx="219" cy="301" rx="8" ry="3.9" /><ellipse cx="238" cy="172" rx="10" ry="4.9" /><ellipse cx="251" cy="168" rx="11" ry="5.5" /><ellipse cx="266" cy="172" rx="11" ry="4.8" /></g>
-            <g transform="translate(360 0)"><ellipse cx="11" cy="196" rx="10" ry="3.2" /><ellipse cx="27" cy="197" rx="7" ry="4.3" /><ellipse cx="39" cy="198" rx="7" ry="3.2" /><ellipse cx="57" cy="200" rx="8" ry="3.6" /><ellipse cx="96" cy="241" rx="10" ry="4.0" /><ellipse cx="112" cy="235" rx="11" ry="3.7" /><ellipse cx="121" cy="236" rx="9" ry="5.0" /><ellipse cx="135" cy="238" rx="10" ry="3.9" /><ellipse cx="151" cy="235" rx="7" ry="3.5" /><ellipse cx="41" cy="286" rx="9" ry="4.5" /><ellipse cx="56" cy="285" rx="11" ry="4.7" /><ellipse cx="72" cy="286" rx="10" ry="5.2" /><ellipse cx="151" cy="179" rx="12" ry="3.3" /><ellipse cx="165" cy="182" rx="8" ry="4.2" /><ellipse cx="178" cy="181" rx="11" ry="4.4" /><ellipse cx="199" cy="179" rx="10" ry="4.5" /><ellipse cx="212" cy="262" rx="11" ry="5.4" /><ellipse cx="227" cy="263" rx="7" ry="4.8" /><ellipse cx="244" cy="265" rx="11" ry="3.7" /><ellipse cx="258" cy="263" rx="7" ry="4.2" /><ellipse cx="272" cy="260" rx="7" ry="4.9" /><ellipse cx="260" cy="202" rx="9" ry="5.2" /><ellipse cx="274" cy="204" rx="10" ry="5.2" /><ellipse cx="293" cy="206" rx="8" ry="4.0" /><ellipse cx="299" cy="304" rx="12" ry="3.4" /><ellipse cx="313" cy="300" rx="8" ry="4.2" /><ellipse cx="331" cy="301" rx="7" ry="4.0" /><ellipse cx="344" cy="302" rx="12" ry="4.7" /><ellipse cx="120" cy="321" rx="10" ry="3.1" /><ellipse cx="139" cy="322" rx="11" ry="5.0" /><ellipse cx="152" cy="319" rx="8" ry="4.6" /><ellipse cx="167" cy="317" rx="8" ry="3.4" /><ellipse cx="324" cy="233" rx="7" ry="3.4" /><ellipse cx="334" cy="235" rx="7" ry="5.2" /><ellipse cx="348" cy="234" rx="8" ry="3.9" /><ellipse cx="59" cy="223" rx="11" ry="5.5" /><ellipse cx="70" cy="225" rx="7" ry="3.3" /><ellipse cx="79" cy="224" rx="11" ry="3.4" /><ellipse cx="187" cy="303" rx="10" ry="3.4" /><ellipse cx="204" cy="297" rx="10" ry="5.4" /><ellipse cx="219" cy="301" rx="8" ry="3.9" /><ellipse cx="238" cy="172" rx="10" ry="4.9" /><ellipse cx="251" cy="168" rx="11" ry="5.5" /><ellipse cx="266" cy="172" rx="11" ry="4.8" /></g>
-          </g>
+          <g fill="#4f9d55">{land.map((d) => <path d={d} />)}</g>
+          <g fill="#ffffff" opacity=".6">{clouds.map(([x, y, w]) => <ellipse cx={x} cy={y} rx={w} ry="4.5" />)}</g>
         </g>
         <ellipse cx="250" cy="163" rx="46" ry="12" fill="#f4f8ff" opacity=".9" />
         <ellipse cx="250" cy="338" rx="52" ry="13" fill="#f4f8ff" opacity=".85" />
-        <circle cx="250" cy="250" r="90" fill="url(#shade)" />
-        <g mask="url(#nightside)"><g transform="translate(160 0)"><g class="spin-land" fill="#ffd27a">
-          <g><circle cx="40" cy="200" r="1" /><circle cx="60" cy="210" r="1" /><circle cx="75" cy="225" r="1.6" /><circle cx="85" cy="205" r="1.3" /><circle cx="30" cy="195" r="1.3" /><circle cx="80" cy="265" r="1.6" /><circle cx="88" cy="290" r="1" /><circle cx="176" cy="215" r="1" /><circle cx="190" cy="240" r="1.3" /><circle cx="182" cy="270" r="1.3" /><circle cx="170" cy="205" r="1.3" /><circle cx="215" cy="195" r="1" /><circle cx="240" cy="200" r="1.6" /><circle cx="265" cy="190" r="1.6" /><circle cx="290" cy="200" r="1.3" /><circle cx="255" cy="240" r="1.3" /><circle cx="300" cy="215" r="1.6" /><circle cx="310" cy="280" r="1.3" /><circle cx="232" cy="210" r="1.3" /><circle cx="275" cy="215" r="1" /><circle cx="50" cy="232" r="1" /><circle cx="195" cy="258" r="1" /><circle cx="305" cy="192" r="1" /><circle cx="96" cy="198" r="1.3" /></g><g transform="translate(360 0)"><circle cx="40" cy="200" r="1" /><circle cx="60" cy="210" r="1" /><circle cx="75" cy="225" r="1.6" /><circle cx="85" cy="205" r="1.3" /><circle cx="30" cy="195" r="1.3" /><circle cx="80" cy="265" r="1.6" /><circle cx="88" cy="290" r="1" /><circle cx="176" cy="215" r="1" /><circle cx="190" cy="240" r="1.3" /><circle cx="182" cy="270" r="1.3" /><circle cx="170" cy="205" r="1.3" /><circle cx="215" cy="195" r="1" /><circle cx="240" cy="200" r="1.6" /><circle cx="265" cy="190" r="1.6" /><circle cx="290" cy="200" r="1.3" /><circle cx="255" cy="240" r="1.3" /><circle cx="300" cy="215" r="1.6" /><circle cx="310" cy="280" r="1.3" /><circle cx="232" cy="210" r="1.3" /><circle cx="275" cy="215" r="1" /><circle cx="50" cy="232" r="1" /><circle cx="195" cy="258" r="1" /><circle cx="305" cy="192" r="1" /><circle cx="96" cy="198" r="1.3" /></g>
-        </g></g></g>
-        <ellipse cx="282" cy="212" rx="22" ry="13" fill="#ffffff" opacity=".10" transform="rotate(-35 282 212)" />
       </g>
-      <circle cx="250" cy="250" r="90.5" fill="none" stroke="url(#rim)" stroke-width="3" />
+      <circle cx="250" cy="250" r="90" fill="url(#shade)" />
     </g>
 
     <!-- Small moon for narrow screens (the big one sits at the page's left edge on wide screens) -->
-    <g class="scene-moon" transform="translate(70 360)">
-      <circle r="22" fill="url(#moon)" />
+    <g class="scene-moon" transform="translate(62 372)">
+      <circle r="20" fill="url(#moon)" />
       <circle cx="-7" cy="-5" r="4.5" fill="#8890b5" opacity=".7" /><circle cx="8" cy="6" r="3" fill="#8890b5" opacity=".6" />
     </g>
 
     <!-- Asteroids -->
     <g class="asteroids" fill="#7d7a8f" stroke="#a9a6bd" stroke-width="1">
       <path class="a1" d="M60 90 l9 -4 8 5 2 9 -7 6 -10 -1 -5 -8z" />
-      <path class="a2" d="M95 380 l6 -3 6 3 1 6 -5 4 -7 -1 -3 -5z" />
+      <path class="a2" d="M112 408 l6 -3 6 3 1 6 -5 4 -7 -1 -3 -5z" />
       <path class="a3" d="M470 360 l7 -3 7 4 1 7 -6 5 -8 -1 -3 -6z" />
       <path class="a4" d="M30 250 l4 -2 4 2 1 4 -3 3 -5 -1 -2 -3z" />
     </g>
-
   </svg>
+
+  <!-- The real thing: drawn with WebGL from the imagery in public/textures. Drag it sideways to spin it. -->
+  <canvas
+    class="earth"
+    id="earth"
+    data-day={tex('day')}
+    data-night={tex('night')}
+    data-clouds={tex('clouds')}
+    data-water={tex('water')}></canvas>
 </div>
+
+<script>
+  // Earth renderer. Each pixel of the canvas is treated as a point on a sphere: we work out which
+  // longitude/latitude it shows, look that up in the satellite images, then light it from the sun's side.
+  const el = document.getElementById('earth') as HTMLCanvasElement | null;
+  if (el) startEarth(el);
+
+  function startEarth(canvas: HTMLCanvasElement) {
+    const scene = canvas.closest('.scene') as HTMLElement;
+    const fallback = () => {
+      scene.classList.remove('gl');
+      scene.classList.add('fallback');
+    };
+
+    const attrs: WebGLContextAttributes = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false };
+    let ctx: WebGLRenderingContext | null = null;
+    try {
+      ctx = canvas.getContext('webgl', attrs) as WebGLRenderingContext | null;
+    } catch {
+      ctx = null;
+    }
+    if (!ctx || ctx.getParameter(ctx.MAX_TEXTURE_SIZE) < 2048) return fallback();
+    const gl = ctx;
+
+    // Smooth texture filtering needs screen-space derivatives to avoid a visible seam at the date line.
+    const deriv = !!gl.getExtension('OES_standard_derivatives');
+    const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+
+    const VERT = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
+    const FRAG =
+      (deriv ? '#extension GL_OES_standard_derivatives : enable\n#define DERIV 1\n' : '') +
+      `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;
+uniform mat3 uRot;      // view direction -> position on the planet
+uniform vec3 uSun;      // direction to the sun, as seen on screen
+uniform float uCloud;   // how far the clouds have drifted
+uniform sampler2D uDay, uNight, uClouds, uWater;
+const float R = 0.8;    // planet radius; the rest of the canvas holds the atmosphere glow
+const float PI = 3.141592653589793;
+
+vec2 lonLat(vec3 q) {
+  return vec2(atan(q.x, q.z) / (2.0 * PI) + 0.5, 0.5 - asin(clamp(q.y, -1.0, 1.0)) / PI);
+}
+vec3 onSphere(vec2 q) {
+  q *= min(1.0, R * 0.9995 / max(length(q), 1e-5));
+  return vec3(q, sqrt(max(R * R - dot(q, q), 0.0))) / R;
+}
+
+void main() {
+  float px = 2.0 / uRes.y;
+  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) * px;
+  float d = length(p);
+  vec3 n = onSphere(p);
+  vec2 uv = lonLat(uRot * n);
+#ifdef DERIV
+  float alt = fract(uv.x + 0.5) - 0.5;
+  if (fwidth(alt) < fwidth(uv.x)) uv.x = alt;
+#endif
+
+  vec3 day = texture2D(uDay, uv).rgb;
+  float lights = texture2D(uNight, uv).r;
+  float water = texture2D(uWater, uv).r;
+  float cloud = texture2D(uClouds, vec2(uv.x + uCloud, uv.y)).r;
+
+  // Shadow: the cloud a short step toward the sun darkens the ground here.
+  vec2 uvs = lonLat(uRot * onSphere(p + uSun.xy * 0.016));
+  float du = uvs.x - uv.x;
+  du -= floor(du + 0.5);
+  float shadow = smoothstep(0.10, 0.85, texture2D(uClouds, vec2(uv.x + du + uCloud, uvs.y)).r);
+
+  float ndl = dot(n, uSun);
+  float diff = max(ndl, 0.0);
+  float dayAmt = smoothstep(-0.12, 0.20, ndl);
+  float rim = pow(1.0 - n.z, 2.4);
+
+  // Surface
+  vec3 alb = pow(day, vec3(2.2));
+  alb = mix(alb, alb * vec3(0.85, 1.15, 1.55) + vec3(0.0, 0.004, 0.016), water);
+  vec3 col = alb * (diff * 2.6 * (1.0 - 0.5 * shadow) + 0.006);
+
+  // Sunlight glinting off the oceans
+  vec3 hv = normalize(uSun + vec3(0.0, 0.0, 1.0));
+  float ndh = max(dot(n, hv), 0.0);
+  col += vec3(1.0, 0.92, 0.78) * (pow(ndh, 300.0) * 0.5 + pow(ndh, 48.0) * 0.03) * water * dayAmt;
+
+  // Clouds, warmer where the sun is low
+  float c = smoothstep(0.04, 0.70, cloud);
+  vec3 cc = vec3(diff * 2.3 + 0.003) * mix(vec3(1.0, 0.66, 0.46), vec3(1.0), smoothstep(-0.02, 0.24, ndl));
+  col = mix(col, cc, c * 0.94);
+
+  // Air: blue haze that thickens toward the edge, and a thin sunset band along the day/night line
+  col = col * (1.0 - 0.35 * rim) + vec3(0.16, 0.42, 1.0) * dayAmt * (0.05 + 0.85 * rim);
+  float dusk = smoothstep(-0.25, -0.02, ndl) * (1.0 - smoothstep(-0.02, 0.25, ndl));
+  col += vec3(1.0, 0.45, 0.20) * dusk * (0.002 + 0.035 * rim);
+
+  // City lights on the night side
+  float night = 1.0 - smoothstep(-0.20, 0.06, ndl);
+  col += vec3(1.0, 0.72, 0.40) * lights * lights * night * (1.0 - 0.9 * c) * 2.2;
+
+  col = 1.0 - exp(-col * 1.15);
+  col = pow(col, vec3(0.4545));
+
+  // Glow of the atmosphere beyond the edge, brighter on the sunlit side
+  float h = max(d - R, 0.0) / (1.0 - R);
+  float lit = smoothstep(-0.60, 0.50, dot(p / max(d, 1e-5), uSun.xy) + 0.25);
+  float glow = (exp(-h * 10.0) * 0.78 + exp(-h * 3.0) * 0.26) * (0.08 + 0.92 * lit) * (1.0 - smoothstep(0.7, 1.0, h));
+  vec3 gcol = mix(vec3(0.25, 0.55, 1.0), vec3(0.70, 0.88, 1.0), exp(-h * 18.0));
+
+  float inside = 1.0 - smoothstep(R - 1.5 * px, R + 0.5 * px, d);
+  gl_FragColor = vec4(mix(gcol * glow, col, inside), mix(glow, 1.0, inside));
+}`;
+
+    const compile = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+    };
+    const vs = compile(gl.VERTEX_SHADER, VERT);
+    const fs = compile(gl.FRAGMENT_SHADER, FRAG);
+    const prog = gl.createProgram()!;
+    if (!vs || !fs) return fallback();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fallback();
+    gl.useProgram(prog);
+
+    // One big triangle that covers the canvas
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const uni = (name: string) => gl.getUniformLocation(prog, name);
+    const uRes = uni('uRes');
+    const uRot = uni('uRot');
+    const uCloud = uni('uCloud');
+    // The sun sits up and to the right of the Earth in the scene, a little toward the viewer.
+    gl.uniform3f(uni('uSun'), 0.644, 0.579, 0.5);
+
+    // Fetching each picture ourselves, rather than through an <img> tag, keeps it usable as a WebGL
+    // texture wherever the page is hosted, and decodes it without stalling the page.
+    const loadImage = async (url: string): Promise<TexImageSource> => {
+      if (typeof createImageBitmap === 'function') {
+        try {
+          const res = await fetch(url);
+          if (res.ok) return await createImageBitmap(await res.blob());
+        } catch {
+          // fall through to a plain image
+        }
+      }
+      return new Promise<HTMLImageElement>((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Could not load ' + url));
+        img.src = url;
+      });
+    };
+    const addTexture = (unit: number, name: string, img: TexImageSource, format: number) => {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, format, format, gl.UNSIGNED_BYTE, img);
+      if ('close' in img) img.close(); // the GPU has its own copy now
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      if (deriv) {
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+      } else {
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      }
+      gl.uniform1i(uni(name), unit);
+    };
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const BASE = (Math.PI * 2) / 170; // one full turn every 170 seconds
+    const TILT = 0.36; // north pole leans toward the viewer
+    const ROLL = -0.3; // and to the right
+    const ct = Math.cos(TILT), st = Math.sin(TILT), cr = Math.cos(ROLL), sr = Math.sin(ROLL);
+    let spin = (100 * Math.PI) / 180; // start over North America
+    let vel = BASE;
+    let drift = 0;
+    let last = 0;
+    let frame = 0;
+    let visible = true;
+    let dragging = false;
+    let lastX = 0;
+    let lastMove = 0;
+
+    const resize = () => {
+      const size = Math.max(2, Math.min(820, Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 3))));
+      if (canvas.width !== size) {
+        canvas.width = canvas.height = size;
+        gl.viewport(0, 0, size, size);
+        gl.uniform2f(uRes, size, size);
+      }
+    };
+
+    const draw = (now: number) => {
+      frame = 0;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      if (!dragging) {
+        vel += (BASE - vel) * (1 - Math.exp(-dt * 1.4));
+        if (!still || Math.abs(vel - BASE) > 0.02) spin += vel * dt;
+      }
+      if (!still) drift = (drift + dt / 1500) % 1;
+      const cs = Math.cos(spin), ss = Math.sin(spin);
+      // planet -> screen rotation = roll * tilt * spin, written row by row. WebGL reads it column by
+      // column, which turns it into its own inverse (screen -> planet): exactly what the shader wants.
+      const a = [cs, 0, ss, st * ss, ct, -st * cs, -ct * ss, st, ct * cs];
+      gl.uniformMatrix3fv(uRot, false, new Float32Array([
+        cr * a[0] - sr * a[3], cr * a[1] - sr * a[4], cr * a[2] - sr * a[5],
+        sr * a[0] + cr * a[3], sr * a[1] + cr * a[4], sr * a[2] + cr * a[5],
+        a[6], a[7], a[8],
+      ]));
+      gl.uniform1f(uCloud, drift);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const settling = Math.abs(vel - BASE) > 0.02;
+      if (visible && (!still || dragging || settling)) request();
+    };
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      cancelAnimationFrame(frame);
+      visible = false;
+      fallback();
+    });
+
+    // Drag sideways to spin the globe; it coasts back to its normal speed when released.
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastMove = performance.now();
+      vel = 0;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.classList.add('grabbing');
+      request();
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const now = performance.now();
+      const turn = (e.clientX - lastX) / (canvas.clientWidth * 0.4);
+      const dt = Math.max(0.008, (now - lastMove) / 1000);
+      spin += turn;
+      vel = vel * 0.6 + (turn / dt) * 0.4;
+      lastX = e.clientX;
+      lastMove = now;
+      request();
+    });
+    const release = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (performance.now() - lastMove > 120) vel = 0;
+      vel = Math.max(-6, Math.min(6, vel));
+      last = performance.now();
+      canvas.classList.remove('grabbing');
+      request();
+    };
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+
+    const d = canvas.dataset;
+    Promise.all([loadImage(d.day!), loadImage(d.night!), loadImage(d.clouds!), loadImage(d.water!)])
+      .then(([day, night, clouds, water]) => {
+        addTexture(0, 'uDay', day, gl.RGB);
+        addTexture(1, 'uNight', night, gl.LUMINANCE);
+        addTexture(2, 'uClouds', clouds, gl.LUMINANCE);
+        addTexture(3, 'uWater', water, gl.LUMINANCE);
+        if (gl.getError() !== gl.NO_ERROR) return fallback();
+        resize();
+        new ResizeObserver(() => {
+          resize();
+          request();
+        }).observe(canvas);
+        new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          if (visible) {
+            last = 0;
+            request();
+          }
+        }).observe(canvas);
+        draw(performance.now());
+        scene.classList.add('gl');
+      })
+      .catch(fallback);
+  }
+</script>
+
 <style>
-  .scene { width: 100%; max-width: 520px; aspect-ratio: 520 / 440; }
+  .scene { position: relative; width: 100%; max-width: 520px; aspect-ratio: 520 / 440; }
   svg { width: 100%; height: 100%; overflow: visible; }
   .sun { animation: pulse 6s ease-in-out infinite; transform-origin: 430px 80px; }
-  .planet { animation: bob 9s ease-in-out infinite; }
-  .spin-land { animation: turn 90s linear infinite; }
-  .spin-clouds { animation: turn 60s linear infinite; }
-  @keyframes turn { to { transform: translateX(-360px); } }
+
+  /* The canvas is a square around the Earth; the planet fills 80% of it and the glow uses the rest. */
+  .earth { position: absolute; left: 15.14%; top: 22.44%; width: 60.1%; aspect-ratio: 1; opacity: 0; transition: opacity 1.2s ease; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .earth.grabbing { cursor: grabbing; }
+  .earth-svg { transition: opacity 1.2s ease; }
+  /* The drawn Earth starts as a plain blue globe. If the real one still has not arrived after ten
+     seconds (a very slow connection, or scripts blocked), its continents fade in as a stand-in. */
+  .earth-svg .detail { opacity: 0; animation: reveal 1s ease 10s forwards; }
+  .scene.gl .earth { opacity: 1; }
+  .scene.gl .earth-svg { opacity: 0; }
+  .scene.fallback .earth { display: none; }
+  .scene.fallback .earth-svg .detail { opacity: 1; animation: none; }
+  @keyframes reveal { to { opacity: 1; } }
+
   .asteroids path { transform-box: fill-box; transform-origin: center; animation: tumble 14s linear infinite, drift 11s ease-in-out infinite alternate; }
   .asteroids .a2 { animation-duration: 19s, 13s; }
   .asteroids .a3 { animation-duration: 23s, 9s; animation-direction: reverse, alternate; }
   .asteroids .a4 { animation-duration: 16s, 15s; }
   @keyframes pulse { 50% { transform: scale(1.06); } }
-  @keyframes bob { 50% { transform: translateY(-8px); } }
-  @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes tumble { to { rotate: 360deg; } }
   @keyframes drift { to { translate: 6px -10px; } }
   @media (min-width: 1180px) { .scene-moon { display: none; } }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *:not(.detail) { animation: none !important; } }
 </style>

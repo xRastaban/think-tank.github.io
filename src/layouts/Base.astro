@@ -57,6 +57,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <span>© {new Date().getFullYear()} {SITE.author}</span>
       <a href={`${base}/rss.xml`}>Subscribe via RSS</a>
     </div>
+    <slot name="credit" />
   </footer>
 </body>
 </html>
@@ -124,6 +125,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   main { min-height: 70vh; }
   .site-footer { border-top: 1px solid var(--line); margin-top: 96px; padding: 28px 0; color: var(--muted); font-size: .88rem; }
   .site-footer a { color: var(--muted); }
+  .site-footer .credit { margin: 12px auto 0; font-size: .76rem; opacity: .75; }
   h1, h2, h3 { font-family: var(--display); line-height: 1.12; letter-spacing: -0.02em; }
   .tag { display: inline-block; font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #c4bbff; border: 1px solid rgba(139,123,255,.25); text-decoration: none; }
   .meta { color: var(--muted); font-size: .88rem; }
