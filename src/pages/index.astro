@@ -14,6 +14,15 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
 const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(Boolean).length, 0);
 ---
 <Base>
+  <div class="side-moon" aria-hidden="true"><span></span><span></span><span></span></div>
+  <svg class="page-rocket" id="rocket" viewBox="-20 -30 40 64" aria-hidden="true">
+    <defs><radialGradient id="pflame" cx="50%" cy="0%" r="100%"><stop offset="0%" stop-color="#fff2b3" /><stop offset="50%" stop-color="#ff9a3d" /><stop offset="100%" stop-color="#ff4d2e" stop-opacity="0" /></radialGradient></defs>
+    <ellipse class="pflame" cx="0" cy="22" rx="6" ry="14" fill="url(#pflame)" />
+    <path d="M0 -26 C 10 -16 11 0 9 14 L -9 14 C -11 0 -10 -16 0 -26 Z" fill="#eef1ff" />
+    <circle cx="0" cy="-6" r="4.5" fill="#3fd0ff" stroke="#1c2a5c" stroke-width="1.5" />
+    <path d="M-9 6 L-17 18 L-9 15 Z M9 6 L17 18 L9 15 Z" fill="#ff5e7e" />
+    <path d="M0 -26 C 5 -21 7 -17 8 -13 L -8 -13 C -7 -17 -5 -21 0 -26 Z" fill="#ff5e7e" />
+  </svg>
   <section class="hero wrap">
     <div class="hero-copy">
       <p class="eyebrow">{SITE.title}</p>
@@ -61,6 +70,25 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
   </section>
 </Base>
 <script>
+  // The rocket loops around the whole window, nose pointed along its path.
+  {
+    const r = document.getElementById('rocket')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const period = 42000;
+    const pos = (t: number) => {
+      const a = (t / period) * Math.PI * 2;
+      const cx = innerWidth / 2, cy = innerHeight / 2, rx = innerWidth * 0.44, ry = innerHeight * 0.38;
+      // a gentle wobble makes the loop feel flown rather than drawn
+      return [cx + rx * Math.cos(a), cy + ry * Math.sin(a) + Math.sin(a * 3) * 18];
+    };
+    const tick = (t: number) => {
+      const [x, y] = pos(t), [x2, y2] = pos(t + 60);
+      const ang = (Math.atan2(y2 - y, x2 - x) * 180) / Math.PI + 90;
+      r.style.transform = `translate(${x - 20}px, ${y - 32}px) rotate(${ang}deg)`;
+      if (!still) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
   const q = document.getElementById('q') as HTMLInputElement;
   const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
   const cards = document.querySelectorAll<HTMLElement>('#grid .card');
@@ -81,6 +109,17 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
   apply();
 </script>
 <style>
+  .side-moon { position: absolute; left: -48px; top: 250px; width: 150px; height: 150px; border-radius: 50%; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle at 62% 34%, #f6f7ff, #c3c9e4 45%, #6b7298 80%, #3a3f5e); box-shadow: 0 0 60px rgba(200,210,255,.22), inset -18px -12px 34px rgba(5,8,30,.55); }
+  .side-moon span { position: absolute; border-radius: 50%; background: rgba(110,118,160,.55); box-shadow: inset 2px 2px 3px rgba(0,0,0,.25); }
+  .side-moon span:nth-child(1) { width: 26px; height: 26px; left: 70px; top: 40px; }
+  .side-moon span:nth-child(2) { width: 16px; height: 16px; left: 100px; top: 92px; }
+  .side-moon span:nth-child(3) { width: 12px; height: 12px; left: 62px; top: 104px; }
+  @media (max-width: 1179px) { .side-moon { display: none; } }
+  .page-rocket { position: fixed; left: 0; top: 0; width: 40px; height: 64px; z-index: -1; pointer-events: none; will-change: transform; filter: drop-shadow(0 0 8px rgba(255,170,90,.35)); }
+  .pflame { animation: flicker .18s ease-in-out infinite alternate; transform-origin: 0 8px; }
+  @keyframes flicker { to { transform: scaleY(1.35); opacity: .8; } }
+  @media (prefers-reduced-motion: reduce) { .pflame { animation: none; } }
   .hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 24px; padding-top: 56px; padding-bottom: 24px; }
   .eyebrow { font: 600 .95rem var(--sans); letter-spacing: .04em; color: var(--accent-2); margin: 0 0 14px; }
   .hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 0 0 16px; background: linear-gradient(120deg, #fff 20%, #c4bbff 60%, #7fdcff); -webkit-background-clip: text; background-clip: text; color: transparent; }

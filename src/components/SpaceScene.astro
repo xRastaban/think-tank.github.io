@@ -1,5 +1,5 @@
 ---
-// Decorative solar system: sun, ringed planet, moon, orbiting rocket, drifting asteroids.
+// Decorative scene: sun, Earth and drifting asteroids.
 ---
 <div class="scene" aria-hidden="true">
   <svg viewBox="0 0 520 440" xmlns="http://www.w3.org/2000/svg">
@@ -22,7 +22,25 @@
       <radialGradient id="flame" cx="50%" cy="0%" r="100%">
         <stop offset="0%" stop-color="#fff2b3" /><stop offset="50%" stop-color="#ff9a3d" /><stop offset="100%" stop-color="#ff4d2e" stop-opacity="0" />
       </radialGradient>
-      <clipPath id="planetClip"><circle cx="250" cy="250" r="78" /></clipPath>
+      <radialGradient id="night" cx="50%" cy="50%" r="50%" fx="72%" fy="28%">
+        <stop offset="62%" stop-color="#000" /><stop offset="88%" stop-color="#fff" />
+      </radialGradient>
+      <mask id="nightside"><circle cx="250" cy="250" r="90" fill="url(#night)" /></mask>
+      <clipPath id="planetClip"><circle cx="250" cy="250" r="90" /></clipPath>
+      <radialGradient id="ocean" cx="62%" cy="34%" r="80%">
+        <stop offset="0%" stop-color="#5cc2ff" /><stop offset="45%" stop-color="#1f78d8" /><stop offset="100%" stop-color="#0a2a6e" />
+      </radialGradient>
+      <radialGradient id="shade" cx="50%" cy="50%" r="50%" fx="72%" fy="28%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity=".18" /><stop offset="40%" stop-color="#ffffff" stop-opacity="0" />
+        <stop offset="78%" stop-color="#020617" stop-opacity=".55" /><stop offset="100%" stop-color="#01030d" stop-opacity=".92" />
+      </radialGradient>
+      <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+        <stop offset="76%" stop-color="#6fd0ff" stop-opacity="0" /><stop offset="81%" stop-color="#7fd6ff" stop-opacity=".55" />
+        <stop offset="88%" stop-color="#3aa0ff" stop-opacity=".18" /><stop offset="100%" stop-color="#3aa0ff" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="rim" x1="1" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#c8f0ff" stop-opacity=".95" /><stop offset="55%" stop-color="#7fd6ff" stop-opacity=".25" /><stop offset="100%" stop-color="#7fd6ff" stop-opacity="0" />
+      </linearGradient>
     </defs>
 
     <!-- Sun -->
@@ -31,30 +49,54 @@
       <circle cx="430" cy="80" r="58" fill="url(#sun)" />
     </g>
 
-    <!-- Orbit paths -->
-    <ellipse cx="250" cy="250" rx="210" ry="80" fill="none" stroke="rgba(160,170,255,.18)" stroke-dasharray="3 7" transform="rotate(-14 250 250)" />
-    <ellipse cx="250" cy="250" rx="150" ry="150" fill="none" stroke="rgba(160,170,255,.10)" stroke-dasharray="2 8" />
-
-    <!-- Ringed planet -->
+    <!-- Earth -->
     <g class="planet">
-      <path d="M 120 268 A 135 36 -14 0 1 380 232" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round" opacity=".55" />
-      <circle cx="250" cy="250" r="78" fill="url(#planet)" />
-      <g clip-path="url(#planetClip)" opacity=".35">
-        <path d="M160 225 Q250 205 340 228" stroke="#d9ccff" stroke-width="6" fill="none" />
-        <path d="M165 260 Q250 245 345 262" stroke="#3b2a99" stroke-width="10" fill="none" />
-        <path d="M175 292 Q250 280 330 295" stroke="#d9ccff" stroke-width="4" fill="none" />
+      <circle cx="250" cy="250" r="112" fill="url(#halo)" />
+      <circle cx="250" cy="250" r="90" fill="url(#ocean)" />
+      <g clip-path="url(#planetClip)">
+        <g transform="translate(160 0)">
+          <g class="spin-land" fill="#4f9d55">
+            <g><path d="M20 190 C40 175 80 172 100 185 C112 195 105 210 92 215 C85 225 78 240 70 250 C62 252 55 245 50 235 C40 225 28 215 20 205 Z" />
+            <path d="M70 252 C78 258 85 262 92 270 C100 280 98 295 90 310 C84 322 78 330 74 334 C70 322 68 305 66 290 C62 275 64 262 70 252 Z" />
+            <path d="M110 175 C120 170 130 172 132 180 C128 188 118 190 112 185 Z" />
+            <path d="M165 200 C175 190 192 188 200 196 C204 204 198 210 190 212 C200 216 210 222 214 235 C218 252 212 270 204 285 C198 298 190 308 184 304 C178 292 176 278 170 268 C160 260 156 246 160 232 C162 220 160 210 165 200 Z" />
+            <path d="M205 185 C230 172 270 170 300 180 C318 186 330 196 322 208 C312 216 300 214 292 224 C282 236 270 238 262 230 C252 222 240 226 232 218 C222 212 210 208 205 198 Z" />
+            <path d="M252 230 C258 236 262 246 258 254 C252 248 248 240 252 230 Z" />
+            <path d="M290 270 C302 262 320 264 328 274 C330 284 320 292 306 290 C296 290 288 282 290 270 Z" />
+            <ellipse cx="185" cy="232" rx="20" ry="9" fill="#d9bc7c" opacity=".85" />
+            <ellipse cx="308" cy="278" rx="11" ry="6" fill="#d4a86a" opacity=".8" />
+            <ellipse cx="45" cy="205" rx="14" ry="6" fill="#3f7f45" opacity=".8" /></g>
+            <g transform="translate(360 0)"><path d="M20 190 C40 175 80 172 100 185 C112 195 105 210 92 215 C85 225 78 240 70 250 C62 252 55 245 50 235 C40 225 28 215 20 205 Z" />
+            <path d="M70 252 C78 258 85 262 92 270 C100 280 98 295 90 310 C84 322 78 330 74 334 C70 322 68 305 66 290 C62 275 64 262 70 252 Z" />
+            <path d="M110 175 C120 170 130 172 132 180 C128 188 118 190 112 185 Z" />
+            <path d="M165 200 C175 190 192 188 200 196 C204 204 198 210 190 212 C200 216 210 222 214 235 C218 252 212 270 204 285 C198 298 190 308 184 304 C178 292 176 278 170 268 C160 260 156 246 160 232 C162 220 160 210 165 200 Z" />
+            <path d="M205 185 C230 172 270 170 300 180 C318 186 330 196 322 208 C312 216 300 214 292 224 C282 236 270 238 262 230 C252 222 240 226 232 218 C222 212 210 208 205 198 Z" />
+            <path d="M252 230 C258 236 262 246 258 254 C252 248 248 240 252 230 Z" />
+            <path d="M290 270 C302 262 320 264 328 274 C330 284 320 292 306 290 C296 290 288 282 290 270 Z" />
+            <ellipse cx="185" cy="232" rx="20" ry="9" fill="#d9bc7c" opacity=".85" />
+            <ellipse cx="308" cy="278" rx="11" ry="6" fill="#d4a86a" opacity=".8" />
+            <ellipse cx="45" cy="205" rx="14" ry="6" fill="#3f7f45" opacity=".8" /></g>
+          </g>
+          <g class="spin-clouds" fill="#ffffff" opacity=".62">
+            <g><ellipse cx="11" cy="196" rx="10" ry="3.2" /><ellipse cx="27" cy="197" rx="7" ry="4.3" /><ellipse cx="39" cy="198" rx="7" ry="3.2" /><ellipse cx="57" cy="200" rx="8" ry="3.6" /><ellipse cx="96" cy="241" rx="10" ry="4.0" /><ellipse cx="112" cy="235" rx="11" ry="3.7" /><ellipse cx="121" cy="236" rx="9" ry="5.0" /><ellipse cx="135" cy="238" rx="10" ry="3.9" /><ellipse cx="151" cy="235" rx="7" ry="3.5" /><ellipse cx="41" cy="286" rx="9" ry="4.5" /><ellipse cx="56" cy="285" rx="11" ry="4.7" /><ellipse cx="72" cy="286" rx="10" ry="5.2" /><ellipse cx="151" cy="179" rx="12" ry="3.3" /><ellipse cx="165" cy="182" rx="8" ry="4.2" /><ellipse cx="178" cy="181" rx="11" ry="4.4" /><ellipse cx="199" cy="179" rx="10" ry="4.5" /><ellipse cx="212" cy="262" rx="11" ry="5.4" /><ellipse cx="227" cy="263" rx="7" ry="4.8" /><ellipse cx="244" cy="265" rx="11" ry="3.7" /><ellipse cx="258" cy="263" rx="7" ry="4.2" /><ellipse cx="272" cy="260" rx="7" ry="4.9" /><ellipse cx="260" cy="202" rx="9" ry="5.2" /><ellipse cx="274" cy="204" rx="10" ry="5.2" /><ellipse cx="293" cy="206" rx="8" ry="4.0" /><ellipse cx="299" cy="304" rx="12" ry="3.4" /><ellipse cx="313" cy="300" rx="8" ry="4.2" /><ellipse cx="331" cy="301" rx="7" ry="4.0" /><ellipse cx="344" cy="302" rx="12" ry="4.7" /><ellipse cx="120" cy="321" rx="10" ry="3.1" /><ellipse cx="139" cy="322" rx="11" ry="5.0" /><ellipse cx="152" cy="319" rx="8" ry="4.6" /><ellipse cx="167" cy="317" rx="8" ry="3.4" /><ellipse cx="324" cy="233" rx="7" ry="3.4" /><ellipse cx="334" cy="235" rx="7" ry="5.2" /><ellipse cx="348" cy="234" rx="8" ry="3.9" /><ellipse cx="59" cy="223" rx="11" ry="5.5" /><ellipse cx="70" cy="225" rx="7" ry="3.3" /><ellipse cx="79" cy="224" rx="11" ry="3.4" /><ellipse cx="187" cy="303" rx="10" ry="3.4" /><ellipse cx="204" cy="297" rx="10" ry="5.4" /><ellipse cx="219" cy="301" rx="8" ry="3.9" /><ellipse cx="238" cy="172" rx="10" ry="4.9" /><ellipse cx="251" cy="168" rx="11" ry="5.5" /><ellipse cx="266" cy="172" rx="11" ry="4.8" /></g>
+            <g transform="translate(360 0)"><ellipse cx="11" cy="196" rx="10" ry="3.2" /><ellipse cx="27" cy="197" rx="7" ry="4.3" /><ellipse cx="39" cy="198" rx="7" ry="3.2" /><ellipse cx="57" cy="200" rx="8" ry="3.6" /><ellipse cx="96" cy="241" rx="10" ry="4.0" /><ellipse cx="112" cy="235" rx="11" ry="3.7" /><ellipse cx="121" cy="236" rx="9" ry="5.0" /><ellipse cx="135" cy="238" rx="10" ry="3.9" /><ellipse cx="151" cy="235" rx="7" ry="3.5" /><ellipse cx="41" cy="286" rx="9" ry="4.5" /><ellipse cx="56" cy="285" rx="11" ry="4.7" /><ellipse cx="72" cy="286" rx="10" ry="5.2" /><ellipse cx="151" cy="179" rx="12" ry="3.3" /><ellipse cx="165" cy="182" rx="8" ry="4.2" /><ellipse cx="178" cy="181" rx="11" ry="4.4" /><ellipse cx="199" cy="179" rx="10" ry="4.5" /><ellipse cx="212" cy="262" rx="11" ry="5.4" /><ellipse cx="227" cy="263" rx="7" ry="4.8" /><ellipse cx="244" cy="265" rx="11" ry="3.7" /><ellipse cx="258" cy="263" rx="7" ry="4.2" /><ellipse cx="272" cy="260" rx="7" ry="4.9" /><ellipse cx="260" cy="202" rx="9" ry="5.2" /><ellipse cx="274" cy="204" rx="10" ry="5.2" /><ellipse cx="293" cy="206" rx="8" ry="4.0" /><ellipse cx="299" cy="304" rx="12" ry="3.4" /><ellipse cx="313" cy="300" rx="8" ry="4.2" /><ellipse cx="331" cy="301" rx="7" ry="4.0" /><ellipse cx="344" cy="302" rx="12" ry="4.7" /><ellipse cx="120" cy="321" rx="10" ry="3.1" /><ellipse cx="139" cy="322" rx="11" ry="5.0" /><ellipse cx="152" cy="319" rx="8" ry="4.6" /><ellipse cx="167" cy="317" rx="8" ry="3.4" /><ellipse cx="324" cy="233" rx="7" ry="3.4" /><ellipse cx="334" cy="235" rx="7" ry="5.2" /><ellipse cx="348" cy="234" rx="8" ry="3.9" /><ellipse cx="59" cy="223" rx="11" ry="5.5" /><ellipse cx="70" cy="225" rx="7" ry="3.3" /><ellipse cx="79" cy="224" rx="11" ry="3.4" /><ellipse cx="187" cy="303" rx="10" ry="3.4" /><ellipse cx="204" cy="297" rx="10" ry="5.4" /><ellipse cx="219" cy="301" rx="8" ry="3.9" /><ellipse cx="238" cy="172" rx="10" ry="4.9" /><ellipse cx="251" cy="168" rx="11" ry="5.5" /><ellipse cx="266" cy="172" rx="11" ry="4.8" /></g>
+          </g>
+        </g>
+        <ellipse cx="250" cy="163" rx="46" ry="12" fill="#f4f8ff" opacity=".9" />
+        <ellipse cx="250" cy="338" rx="52" ry="13" fill="#f4f8ff" opacity=".85" />
+        <circle cx="250" cy="250" r="90" fill="url(#shade)" />
+        <g mask="url(#nightside)"><g transform="translate(160 0)"><g class="spin-land" fill="#ffd27a">
+          <g><circle cx="40" cy="200" r="1" /><circle cx="60" cy="210" r="1" /><circle cx="75" cy="225" r="1.6" /><circle cx="85" cy="205" r="1.3" /><circle cx="30" cy="195" r="1.3" /><circle cx="80" cy="265" r="1.6" /><circle cx="88" cy="290" r="1" /><circle cx="176" cy="215" r="1" /><circle cx="190" cy="240" r="1.3" /><circle cx="182" cy="270" r="1.3" /><circle cx="170" cy="205" r="1.3" /><circle cx="215" cy="195" r="1" /><circle cx="240" cy="200" r="1.6" /><circle cx="265" cy="190" r="1.6" /><circle cx="290" cy="200" r="1.3" /><circle cx="255" cy="240" r="1.3" /><circle cx="300" cy="215" r="1.6" /><circle cx="310" cy="280" r="1.3" /><circle cx="232" cy="210" r="1.3" /><circle cx="275" cy="215" r="1" /><circle cx="50" cy="232" r="1" /><circle cx="195" cy="258" r="1" /><circle cx="305" cy="192" r="1" /><circle cx="96" cy="198" r="1.3" /></g><g transform="translate(360 0)"><circle cx="40" cy="200" r="1" /><circle cx="60" cy="210" r="1" /><circle cx="75" cy="225" r="1.6" /><circle cx="85" cy="205" r="1.3" /><circle cx="30" cy="195" r="1.3" /><circle cx="80" cy="265" r="1.6" /><circle cx="88" cy="290" r="1" /><circle cx="176" cy="215" r="1" /><circle cx="190" cy="240" r="1.3" /><circle cx="182" cy="270" r="1.3" /><circle cx="170" cy="205" r="1.3" /><circle cx="215" cy="195" r="1" /><circle cx="240" cy="200" r="1.6" /><circle cx="265" cy="190" r="1.6" /><circle cx="290" cy="200" r="1.3" /><circle cx="255" cy="240" r="1.3" /><circle cx="300" cy="215" r="1.6" /><circle cx="310" cy="280" r="1.3" /><circle cx="232" cy="210" r="1.3" /><circle cx="275" cy="215" r="1" /><circle cx="50" cy="232" r="1" /><circle cx="195" cy="258" r="1" /><circle cx="305" cy="192" r="1" /><circle cx="96" cy="198" r="1.3" /></g>
+        </g></g></g>
+        <ellipse cx="282" cy="212" rx="22" ry="13" fill="#ffffff" opacity=".10" transform="rotate(-35 282 212)" />
       </g>
-      <path d="M 380 232 A 135 36 -14 0 1 120 268" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round" />
+      <circle cx="250" cy="250" r="90.5" fill="none" stroke="url(#rim)" stroke-width="3" />
     </g>
 
-    <!-- Moon orbiting the planet -->
-    <g class="moon-orbit">
-      <g transform="translate(400 250)">
-        <circle r="20" fill="url(#moon)" />
-        <circle cx="-6" cy="-5" r="4" fill="#8890b5" opacity=".7" />
-        <circle cx="7" cy="5" r="3" fill="#8890b5" opacity=".6" />
-        <circle cx="-3" cy="9" r="2" fill="#8890b5" opacity=".6" />
-      </g>
+    <!-- Small moon for narrow screens (the big one sits at the page's left edge on wide screens) -->
+    <g class="scene-moon" transform="translate(70 360)">
+      <circle r="22" fill="url(#moon)" />
+      <circle cx="-7" cy="-5" r="4.5" fill="#8890b5" opacity=".7" /><circle cx="8" cy="6" r="3" fill="#8890b5" opacity=".6" />
     </g>
 
     <!-- Asteroids -->
@@ -65,16 +107,6 @@
       <path class="a4" d="M30 250 l4 -2 4 2 1 4 -3 3 -5 -1 -2 -3z" />
     </g>
 
-    <!-- Rocket on the long orbit -->
-    <g class="rocket-orbit">
-      <g class="rocket" transform="translate(460 250) rotate(90)">
-        <ellipse cx="0" cy="22" rx="6" ry="14" fill="url(#flame)" class="flame" />
-        <path d="M0 -26 C 10 -16 11 0 9 14 L -9 14 C -11 0 -10 -16 0 -26 Z" fill="#eef1ff" />
-        <circle cx="0" cy="-6" r="4.5" fill="#3fd0ff" stroke="#1c2a5c" stroke-width="1.5" />
-        <path d="M-9 6 L-17 18 L-9 15 Z M9 6 L17 18 L9 15 Z" fill="#ff5e7e" />
-        <path d="M0 -26 C 5 -21 7 -17 8 -13 L -8 -13 C -7 -17 -5 -21 0 -26 Z" fill="#ff5e7e" />
-      </g>
-    </g>
   </svg>
 </div>
 <style>
@@ -82,9 +114,9 @@
   svg { width: 100%; height: 100%; overflow: visible; }
   .sun { animation: pulse 6s ease-in-out infinite; transform-origin: 430px 80px; }
   .planet { animation: bob 9s ease-in-out infinite; }
-  .moon-orbit { transform-origin: 250px 250px; animation: spin 26s linear infinite; }
-  .rocket-orbit { transform-origin: 250px 250px; animation: orbit 18s linear infinite; }
-  .flame { animation: flicker .18s ease-in-out infinite alternate; transform-origin: 0 8px; }
+  .spin-land { animation: turn 90s linear infinite; }
+  .spin-clouds { animation: turn 60s linear infinite; }
+  @keyframes turn { to { transform: translateX(-360px); } }
   .asteroids path { transform-box: fill-box; transform-origin: center; animation: tumble 14s linear infinite, drift 11s ease-in-out infinite alternate; }
   .asteroids .a2 { animation-duration: 19s, 13s; }
   .asteroids .a3 { animation-duration: 23s, 9s; animation-direction: reverse, alternate; }
@@ -92,13 +124,8 @@
   @keyframes pulse { 50% { transform: scale(1.06); } }
   @keyframes bob { 50% { transform: translateY(-8px); } }
   @keyframes spin { to { transform: rotate(360deg); } }
-  /* The rocket follows a tilted elliptical path: rotate, squash, then tilt. */
-  .rocket-orbit { animation: none; offset-path: none; }
-  .rocket { offset-path: path('M 460 250 A 210 80 0 1 1 40 250 A 210 80 0 1 1 460 250'); offset-rotate: auto 90deg; animation: fly 18s linear infinite; transform: none; }
-  .rocket-orbit { transform: rotate(-14deg); transform-origin: 250px 250px; }
-  @keyframes fly { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-  @keyframes flicker { to { transform: scaleY(1.35); opacity: .8; } }
   @keyframes tumble { to { rotate: 360deg; } }
   @keyframes drift { to { translate: 6px -10px; } }
+  @media (min-width: 1180px) { .scene-moon { display: none; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
