@@ -1,7 +1,8 @@
 # Alison's Articles
 
 My article site. Every article is one Markdown file in `src/content/articles/`.
-When a new file lands on the `main` branch, the site rebuilds and publishes itself in about a minute.
+Once the site is launched, a new file landing on the `main` branch makes it rebuild and publish itself in about a minute.
+Until then publishing is switched off: see the note at the top of `.github/workflows/deploy.yml`.
 
 ## Publish a new article
 
@@ -34,7 +35,7 @@ Your article starts here. Leave a blank line between paragraphs.
 4. Click **Commit changes**.
 
 ## Sharing
-Each article has its own link, like `https://xrastaban.github.io/articles/hyperstition/`.
+Each article has its own link, like `https://xrastaban.github.io/think-tank.github.io/articles/hyperstition/`.
 When posted on X, Facebook, LinkedIn, iMessage, etc., it shows a preview card with the title.
 Readers can follow along via RSS at `/rss.xml`.
 
