@@ -1,6 +1,6 @@
 ---
 title: "Hyperstition: How Our Stories About Superintelligence May Shape What It Becomes"
-description: "Hyperstition: a deliberately engineered (or emergent) fiction or cultural idea that propagates through feedback loops until it reshapes reality."
+description: "Hyperstition is a deliberately engineered (or emergent) fiction or cultural idea that propagates through feedback loops until it reshapes reality."
 date: 2026-10-11
 updated: 2026-11-22
 tags: ["AI", "Superintelligence", "Policy"]
