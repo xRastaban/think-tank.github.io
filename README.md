@@ -51,7 +51,11 @@ When posted on X, Facebook, LinkedIn, iMessage, etc., it shows a preview with th
 Readers can follow along via RSS at `/rss.xml`.
 
 ## Change the site name, headline or bio
-Edit `src/site.config.ts`. The home page's big headline is `headline`, and the line under it is `kind`: it says `Essays` now, and becomes `Essays & Stories` by changing that one line.
+Edit `src/site.config.ts`. The site's name is `title`: it stands at the top left of every page, where it is also the link home, and it is what the browser tab, link previews and the RSS feed call the site. Your own name is `name`, the small line above the headline on the home page.
+
+The home page's big headline is `headline`, and the line under it is `kind`: it says `Essays` now, and becomes `Essays & Stories` by changing that one line.
+
+The links at the top of every page are Home, About, GitHub and RSS. The GitHub link goes to the address in `github`; make that `''` and the link is left out. On a phone only About and GitHub are shown, so the top bar stays on one row: the site's name is the way home, and the RSS link is at the foot of every page.
 
 An article's own page is black text on a white page, like a regular document, between the site's dark header and footer. That is `articleLook: 'paper'` in the same file. Change it to `'sheet'` and the article becomes a white sheet with rounded corners and the night sky around it; on a phone the sheet fills the screen, so it looks the same as `'paper'` there. Change it to `'space'` and articles go back to light text on the night sky, like the home page.
 

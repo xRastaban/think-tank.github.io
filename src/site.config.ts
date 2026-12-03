@@ -1,6 +1,9 @@
 // Edit these to change the site's name, headline, tagline and bio.
 export const SITE = {
-  title: 'Alison Wattles',
+  // The site's name: at the top left of every page, in the browser tab, in link previews and in the RSS feed.
+  title: 'Static Interference',
+  // Your name, in the small line above the headline on the home page.
+  name: 'Alison Wattles',
   // The big headline on the home page, and the line under it.
   // When stories are added, change the second one to 'Essays & Stories'.
   headline: 'Static Interference',
@@ -17,6 +20,8 @@ export const SITE = {
   // The name in the copyright line at the foot of every page: "© 2026 Alison Wattles. All rights reserved."
   // The year looks after itself (see copyrightLine in src/lib.ts).
   copyright: 'Alison Wattles',
+  // Where the GitHub link at the top of every page goes. Make it '' and the link is left out.
+  github: 'https://github.com/xRastaban',
   bio: 'Writer. Thinking out loud about superintelligence, culture, and the stories we tell ourselves.',
   ogImage: '/og-default.png',
 };
