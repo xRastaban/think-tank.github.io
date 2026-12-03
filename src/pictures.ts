@@ -17,6 +17,9 @@ export async function pictureSize(p?: string): Promise<{ width?: number; height?
   }
 }
 
+// A picture from public/ as a PNG file, for an address that has to go on ending in .png
+export const asPng = (p: string) => sharp(file(p)).png({ compressionLevel: 9 }).toBuffer();
+
 // A picture cut to the 1200 x 630 shape that link previews use. Whatever does not fit is trimmed evenly
 // from the sides, or from the top and bottom with a little more taken off the bottom, since the subject
 // of a picture usually sits above its middle.

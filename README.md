@@ -56,7 +56,7 @@ The About page shows `bio`: a few sentences about you. While `bio` is empty (`''
 
 A link to the home page shows the picture `public/images/share-home.jpg` on social media. It is a picture of the top of the home page, and `scripts/make-share-picture.mjs` remakes it when the home page's look changes.
 
-The home page's big headline is `headline`, and the line under it is `kind`: it says `Essays` now, and becomes `Essays & Stories` by changing that one line.
+The home page's big headline is `headline`, and the line under it is `kind`: it says `Essays` now, and becomes `Essays & Stories` by changing that one line. That same line is also what a link preview, a search result and the RSS feed say about the site, next to its name.
 
 The links at the top of every page are Home, About (once there is a `bio`), GitHub and RSS. The GitHub link goes to the address in `github`; make that `''` and the link is left out. On a phone only About and GitHub are shown, so the top bar stays on one row: the site's name is the way home, and the RSS link is at the foot of every page.
 

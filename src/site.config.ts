@@ -1,4 +1,4 @@
-// Edit these to change the site's name, headline, tagline and bio.
+// Edit these to change the site's name, headline and bio.
 export const SITE = {
   // The site's name: at the top left of every page, in the browser tab, in link previews and in the RSS feed.
   title: 'Static Interference',
@@ -6,12 +6,11 @@ export const SITE = {
   name: 'Alison Wattles',
   // The big headline on the home page, and the line under it.
   // When stories are added, change the second one to 'Essays & Stories'.
+  // That second line is also all that link previews, search results and the RSS feed say about the site.
   headline: 'Static Interference',
   kind: 'Essays',
   // The small heading on the home page's featured card.
   featuredLabel: 'Featured essay',
-  // The one-sentence description used in link previews, search results and the RSS feed.
-  tagline: 'Essays and ideas on where we are headed.',
   author: 'Alison Wattles',
   // How an article's own page looks. 'paper' is black text on a white page, like a regular document.
   // 'sheet' is the same black text on a white sheet, with the night sky around it on wide screens.

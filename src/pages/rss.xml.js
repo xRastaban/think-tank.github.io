@@ -6,7 +6,7 @@ export async function GET(context) {
   const articles = await getArticles();
   return rss({
     title: SITE.title,
-    description: SITE.tagline,
+    description: SITE.kind,
     site: new URL(withBase('/'), context.site).toString(),
     customData: `<copyright>${(await copyrightLine()).join(' ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</copyright>`,
     items: articles.map((a) => ({

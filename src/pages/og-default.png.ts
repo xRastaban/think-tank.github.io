@@ -1,8 +1,11 @@
 import type { APIRoute } from 'astro';
 import { ogPng } from '../og';
+import { asPng, isLocal } from '../pictures';
 import { SITE } from '../site.config';
 
-// The home page's first share picture. Links shared before it got its own picture (public/images/share-home.jpg)
-// still point here, so this file stays.
+// The address of the home page's first share picture. A link shared in the site's first minutes may still point
+// here, so the address stays, and it now gives the picture a link to the home page shows today (ogImage in the settings).
 export const GET: APIRoute = async () =>
-  new Response(await ogPng(SITE.tagline, 'Articles'), { headers: { 'Content-Type': 'image/png' } });
+  new Response(isLocal(SITE.ogImage) ? await asPng(SITE.ogImage) : await ogPng(SITE.title, SITE.kind), {
+    headers: { 'Content-Type': 'image/png' },
+  });

@@ -3,7 +3,7 @@ import { SITE } from '../site.config';
 import { withBase, copyrightLine } from '../lib';
 // "look" is 'space' (the night sky) unless a page asks for black text on white: 'paper' or 'sheet', see the styles below
 interface Props { title?: string; description?: string; image?: string; type?: 'website' | 'article'; published?: Date; tags?: string[]; look?: 'space' | 'paper' | 'sheet' }
-const { title, description = SITE.tagline, image = SITE.ogImage, type = 'website', published, tags = [], look = 'space' } = Astro.props;
+const { title, description = SITE.kind, image = SITE.ogImage, type = 'website', published, tags = [], look = 'space' } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(withBase(image), Astro.site);
