@@ -10,7 +10,6 @@ const featured = articles.find((a) => a.data.featured) ?? articles[0];
 const tagCounts = new Map<string, number>();
 articles.forEach((a) => a.data.tags.forEach((t) => tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1)));
 const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
-const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(Boolean).length, 0);
 ---
 <Base>
   <!-- The rocket: flies a wide loop around the window, in front of the Earth and Moon but behind the text -->
@@ -51,12 +50,6 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
       <h1>Transmissions from Earth</h1>
       <p class="lede">{SITE.tagline}</p>
       {featured && <a class="cta" href={`${base}/articles/${featured.id}/`}>Read the latest <span>→</span></a>}
-    </div>
-    <div class="stats">
-      <div class="glass"><span>Articles</span><strong>{articles.length}</strong></div>
-      <div class="glass"><span>Topics</span><strong>{tags.length}</strong></div>
-      <div class="glass"><span>Words</span><strong>{words.toLocaleString('en-US')}</strong></div>
-      {articles[0] && <div class="glass"><span>Last launch</span><strong>{(articles[0].data.updated ?? articles[0].data.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</strong></div>}
     </div>
   </section>
 
@@ -137,7 +130,7 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
 </script>
 <style>
   /* Layers, back to front: stars, then the Earth and Moon, then the rocket, then text and cards. */
-  .hero-copy, .stats, .front { position: relative; z-index: 2; }
+  .hero-copy, .front { position: relative; z-index: 2; }
 
   .page-rocket { position: fixed; left: 0; top: 0; width: 36px; height: 136px; z-index: 1; opacity: 0; pointer-events: none; transform-origin: 18px 26px; will-change: transform; filter: drop-shadow(0 0 7px rgba(255,160,80,.4)); }
   .pflame { animation: flicker .16s ease-in-out infinite alternate; transform-origin: 0 15px; }
@@ -149,7 +142,7 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
      column's right edge: far enough that the Earth sits off-centre, never so far that it or the sun
      leaves the window. */
   .hero { --s: clamp(420px, 44vw, 560px); --m: max(0px, (100vw - 1100px) / 2); --off: min(var(--s) * 0.19 - 20px, var(--m) - var(--s) * 0.06);
-    position: relative; padding-top: 56px; }
+    position: relative; padding-top: 56px; padding-bottom: 38px; min-height: calc(var(--s) * 0.8 - 60px); }
   .hero :global(.scene) { position: absolute; width: var(--s); right: calc(var(--off) * -1); top: calc(36px - var(--s) * 0.1); }
   .hero-copy { max-width: calc(100% + 4px + var(--off) - var(--s) * 0.9); }
   .eyebrow { font: 600 .95rem var(--sans); letter-spacing: .04em; color: var(--accent-2); margin: 0 0 14px; }
@@ -163,17 +156,18 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
   .moon { display: none; position: absolute; --mw: clamp(230px, 18.7vw, 340px); width: var(--mw); height: auto; left: calc(-26px - var(--mw)); top: calc(209px - var(--mw) / 2); pointer-events: none; user-select: none; -webkit-user-select: none; }
   @media (min-width: 1320px) { .moon { display: block; } }
 
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 44px; }
-  .stats div { padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; min-width: 0; background: rgba(9, 11, 28, .74); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-  .stats strong { font-family: var(--display); font-size: clamp(1.05rem, 2.45vw, 1.5rem); white-space: nowrap; }
-  .stats span { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .16em; }
-
-  .featured { position: relative; overflow: hidden; display: block; text-decoration: none; border-radius: 24px; padding: clamp(26px, 4vw, 42px) clamp(26px, 4.4vw, 48px); margin: 22px 0 56px; border: 1.5px solid transparent;
+  /* The featured card is frosted glass: the Earth's lower edge shows through its top corner. Its glowing
+     outline is drawn by ::before, a gradient with the middle masked out so that only the rim remains. */
+  .featured { position: relative; overflow: hidden; display: block; text-decoration: none; border-radius: 24px; padding: clamp(26px, 4vw, 42px) clamp(26px, 4.4vw, 48px); margin: 22px 0 56px;
     background:
-      radial-gradient(90% 130% at 0% 0%, rgba(139,123,255,.17), transparent 60%) padding-box,
-      linear-gradient(160deg, rgba(17,16,46,.95), rgba(6,7,22,.95)) padding-box,
-      linear-gradient(135deg, #c3b8ff, #7566ff 28%, #4f7dff 58%, #a995ff) border-box;
+      radial-gradient(90% 130% at 0% 0%, rgba(139,123,255,.17), transparent 60%),
+      linear-gradient(160deg, rgba(17,16,46,.80), rgba(6,7,22,.86));
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     box-shadow: 0 0 22px rgba(124,108,255,.42), 0 0 80px rgba(124,108,255,.16), inset 0 0 46px rgba(124,108,255,.10); transition: transform .2s, box-shadow .2s; }
+  .featured::before { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: linear-gradient(135deg, #c3b8ff, #7566ff 28%, #4f7dff 58%, #a995ff);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
   .featured:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(124,108,255,.6), 0 0 110px rgba(124,108,255,.26), inset 0 0 46px rgba(124,108,255,.14); }
   .featured > * { position: relative; z-index: 1; }
   .featured .label { display: inline-block; font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .18em; color: #ffd166; margin-bottom: 14px; }
@@ -197,16 +191,10 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
 
   /* Narrow windows and phones: the Earth sits on top, everything else stacks beneath it */
   @media (max-width: 859px) {
-    .hero { display: flex; flex-direction: column; padding-top: 12px; }
+    .hero { display: flex; flex-direction: column; padding-top: 12px; padding-bottom: 10px; min-height: 0; }
     .hero :global(.scene) { position: relative; top: auto; right: auto; width: min(100%, 420px); margin: 0 auto 4px; }
     .hero-copy { max-width: none; }
-    .stats { margin-top: 32px; }
     .featured .fplanet { opacity: .7; right: calc(var(--pw) * -0.36); bottom: calc(var(--pw) * -0.6); }
-  }
-  @media (max-width: 699px) {
-    .stats { grid-template-columns: repeat(2, 1fr); }
-    .stats div { padding: 14px 16px; }
-    .stats strong { font-size: clamp(1rem, 4.9vw, 1.5rem); }
   }
   @media (max-width: 360px) { .grid { grid-template-columns: 1fr; } }
 </style>
