@@ -1,10 +1,10 @@
 name: Publish site
 
-# Publishing is paused: run this by hand from the Actions tab.
-# To publish automatically on every change again, add back:
-#   push:
-#     branches: [main]
+# Publishes the site every time something lands on the main branch.
+# It can also be run by hand from the Actions tab.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

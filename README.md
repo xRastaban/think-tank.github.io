@@ -1,8 +1,7 @@
 # Alison's Articles
 
-My article site. Every article is one Markdown file in `src/content/articles/`.
-Once the site is launched, a new file landing on the `main` branch makes it rebuild and publish itself in about a minute.
-Until then publishing is switched off: see the note at the top of `.github/workflows/deploy.yml`.
+My article site, live at <https://xrastaban.github.io/think-tank.github.io/>. Every article is one Markdown file in `src/content/articles/`.
+A new file landing on the `main` branch makes the site rebuild and publish itself in about a minute.
 
 ## Publish a new article
 
