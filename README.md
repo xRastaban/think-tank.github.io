@@ -39,8 +39,8 @@ Each article has its own link, like `https://xrastaban.github.io/think-tank.gith
 When posted on X, Facebook, LinkedIn, iMessage, etc., it shows a preview card with the title.
 Readers can follow along via RSS at `/rss.xml`.
 
-## Change the site name or bio
-Edit `src/site.config.ts`.
+## Change the site name, headline or bio
+Edit `src/site.config.ts`. The home page's big headline is `headline`, and the line under it is `kind`: it says `Essays` now, and becomes `Essays & Stories` by changing that one line.
 
 ## For developers
 `npm install`, `npm run dev`, `npm run build`. Built with Astro, deployed by `.github/workflows/deploy.yml` to GitHub Pages.

@@ -47,8 +47,8 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
     <SpaceScene />
     <div class="hero-copy">
       <p class="eyebrow">{SITE.title}</p>
-      <h1>Transmissions from Earth</h1>
-      <p class="lede">{SITE.tagline}</p>
+      <h1>{SITE.headline}</h1>
+      <p class="lede">{SITE.kind}</p>
       {featured && <a class="cta" href={`${base}/articles/${featured.id}/`}>Read the latest <span>→</span></a>}
     </div>
   </section>
@@ -144,10 +144,12 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
   .hero { --s: clamp(420px, 44vw, 560px); --m: max(0px, (100vw - 1100px) / 2); --off: min(var(--s) * 0.19 - 20px, var(--m) - var(--s) * 0.06);
     position: relative; padding-top: 56px; padding-bottom: 38px; min-height: calc(var(--s) * 0.8 - 60px); }
   .hero :global(.scene) { position: absolute; width: var(--s); right: calc(var(--off) * -1); top: calc(36px - var(--s) * 0.1); }
-  .hero-copy { max-width: calc(100% + 4px + var(--off) - var(--s) * 0.9); }
+  .hero-copy { max-width: calc(100% + 4px + var(--off) - var(--s) * 0.9); container-type: inline-size; }
   .eyebrow { font: 600 .95rem var(--sans); letter-spacing: .04em; color: var(--accent-2); margin: 0 0 14px; }
-  .hero h1 { font-size: clamp(2.2rem, 5vw, 3.75rem); margin: 0 0 16px; background: linear-gradient(120deg, #fff 30%, #c4bbff 62%, #7fdcff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .lede { font-size: 1.2rem; color: var(--muted); margin: 0 0 28px; max-width: 520px; }
+  /* The headline stays on one line: its size follows the width of the column it sits in (the second
+     font-size line; the first is for browsers that do not know that unit). */
+  .hero h1 { white-space: nowrap; font-size: clamp(1.75rem, 5vw, 3.75rem); font-size: min(4.4rem, 10.6cqi); margin: 0 0 16px; background: linear-gradient(120deg, #fff 30%, #c4bbff 62%, #7fdcff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { font-size: 1.3rem; letter-spacing: .01em; color: var(--muted); margin: 0 0 28px; max-width: 520px; }
   .cta { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; text-decoration: none; font-weight: 600; background: linear-gradient(120deg, var(--accent), #5b8cff); box-shadow: 0 0 28px var(--glow); transition: transform .15s, box-shadow .15s; }
   .cta:hover { transform: translateY(-2px); box-shadow: 0 0 40px var(--glow); }
   .cta span { transition: transform .15s; } .cta:hover span { transform: translateX(3px); }
