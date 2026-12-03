@@ -2,7 +2,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { SITE } from './site.config.ts';
+import { SITE } from './site.config';
 
 const require = createRequire(import.meta.url);
 const font = (p: string) => readFile(require.resolve(p));
