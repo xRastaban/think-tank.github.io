@@ -1,7 +1,8 @@
 ---
 title: "Hyperstition: How Our Stories About Superintelligence May Shape What It Becomes"
 description: "A freeway crash, Bruce Lee, and the bills to ban superintelligence: why the stories we tell about AI may shape what it becomes."
-date: 2026-11-22
+date: 2026-10-11
+updated: 2026-11-22
 tags: ["AI", "Superintelligence", "Policy"]
 featured: true
 ---
@@ -36,15 +37,15 @@ Why did Elon Musk make that distinction? For quality of life, is it better? Mayb
 
 Maybe superintelligence will save humanity from itself. Or maybe we will mistake an Antichrist for a savior. We cannot know. The point is our best bet is strategic and optimistic hyperstition. By being intentional as a collective, strategically focused on benevolent manifesting, we are placing our best bet in humanity's future.
 
-Here's the definition of hyperstition from the Cybernetic Culture Research Unit,
+Here's the definition of hyperstition from the Cybernetic Culture Research Unit, [CCRU Glossary](https://ccru.net/id%28entity%29/glossary.htm):
 
 > “Element of effective culture that makes itself real, through fictional quantities functioning as time-travelling potentials.”
 
-Language models learn from material people produce, and human feedback helps shape how they respond.
+Language models learn from material people produce, and human feedback helps shape how they respond. [OpenAI’s explanation of model training](https://openai.com/index/approach-to-data-and-ai/)
 
 I think of superintelligence as a bee visiting the flower of human consciousness. It draws from what we express, carries it forward, and may change the world that shapes us in return. The stories we create are the nectar. We manifest what we’re attracted to.
 
-From Thích Nhất Hạnh,
+From Thích Nhất Hạnh, [Plum Village](https://plumvillage.org/5-tips-to-continue-your-practice-at-home):
 
 > “Sometimes your joy is the source of your smile, but sometimes your smile can be the source of your joy.”
 
@@ -54,7 +55,7 @@ What we do have is influence, for good or bad. Being mindful about the value of 
 
 If we assume whoever builds superintelligence first will dominate everyone else, rushing ahead looks like common sense, which is exactly why we're already not in control. If we want to cure cancer and lead the world in innovation, regulating superintelligence to death Bernie Sanders (I-Vermont) style isn't the answer either.
 
-In his  Bernie said of the proposed
+In his [September 23 announcement](https://www.sanders.senate.gov/press-releases/news-sanders-casar-introduce-legislation-to-create-new-federal-agency-to-ban-artificial-superintelligence-pause-advanced-ai-development/) Bernie said of the proposed [Ban Artificial Superintelligence Act](https://www.congress.gov/bill/119th-congress/house-bill/10538/text):
 
 > “When you are racing towards a cliff, you don’t just ease up on the gas pedal. You hit the brakes. When the future of humanity is at stake, we cannot let a handful of Big Tech CEOs write their own rules. Scientists have been clear: AI is an existential threat to humanity. It must be treated as such. This legislation will permanently ban the development of artificial superintelligence and would put in place an immediate pause on advanced AI development until we have clear safety rules in place—developed by the most knowledgeable scientists in our country. Congress must act now before it is too late.”
 
@@ -70,9 +71,9 @@ The United States can restrict superintelligence development at home and try to 
 
 The Ban Artificial Superintelligence Act would establish a new cabinet-level federal Department of Artificial Intelligence, to keep us all safe of course. Every new step forward would need to be carefully inspected and monitored by the powers that be.
 
-The bill makes a distinction between advanced AI models and superintelligence. It gives the two terms different legal meanings. It would require federal approval before releasing covered advanced AI systems. It would prohibit systems that meet its definition of artificial superintelligence.
+The bill makes a distinction between advanced AI models and superintelligence. It gives the two terms different legal meanings. It would require federal approval before releasing covered advanced AI systems. It would prohibit systems that meet its definition of artificial superintelligence. [Bill text, sections 3 and 9](https://www.govinfo.gov/content/pkg/BILLS-119s5493is/html/BILLS-119s5493is.htm)
 
-Section 3(2) of the bill defines artificial superintelligence as an AI system that “exhibits, or can easily be modified to exhibit,” either of two capabilities.
+Section 3(2) of the bill defines artificial superintelligence as an AI system that “exhibits, or can easily be modified to exhibit,” either of two capabilities. [H.R. 10538, § 3(2)](https://www.govinfo.gov/content/pkg/BILLS-119hr10538ih/html/BILLS-119hr10538ih.htm)
 
 1. It outperforms humans cognitively across most domains or tasks, including decision-making, learning, and adaptation.
 2. It can plan and carry out the destruction of humanity or strip humanity of its power, including by overthrowing or undermining the U.S. federal government.

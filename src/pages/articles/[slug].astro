@@ -22,6 +22,7 @@ const more = all.filter((a) => a.id !== article.id)
 ---
 <Base title={title} description={description} image={ogImage} type="article" published={date} tags={tags}>
   <article class="post">
+    <span class="moon" aria-hidden="true"></span>
     <header>
       <div class="tags">{tags.map((t) => <a class="tag" href={`${base}/?tag=${encodeURIComponent(t)}`}>{t}</a>)}</div>
       <h1>{title}</h1>
@@ -41,23 +42,27 @@ const more = all.filter((a) => a.id !== article.id)
   <div class="wrap back"><a href={`${base}/`}>← All articles</a></div>
 </Base>
 <style>
-  .post { max-width: 700px; margin: 0 auto; padding: 56px 20px 0; }
-  .post h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 14px 0 14px; }
-  .dek { font-size: 1.2rem; color: var(--muted); margin: 0 0 14px; }
+  .post { position: relative; max-width: 720px; margin: 0 auto; padding: 64px 20px 0; }
+  .moon { position: absolute; top: 28px; right: -120px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f4f6ff, #aab2d4 55%, #3c4266); box-shadow: 0 0 60px rgba(200,210,255,.25), inset -14px -10px 30px rgba(0,0,0,.35); opacity: .8; }
+  @media (max-width: 1000px) { .moon { right: 10px; top: 20px; width: 64px; height: 64px; opacity: .5; } }
+  .post h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); margin: 16px 0 16px; }
+  .dek { font-size: 1.22rem; color: var(--muted); margin: 0 0 16px; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .cover { width: 100%; border-radius: var(--radius); margin-top: 28px; }
-  .prose { font-size: 1.1rem; line-height: 1.8; margin: 36px 0 40px; }
-  .prose :global(p) { margin: 0 0 1.25em; }
-  .prose :global(blockquote) { margin: 1.6em 0; padding: 4px 0 4px 22px; border-left: 3px solid var(--accent); font-family: var(--serif); font-size: 1.15rem; color: var(--ink); }
+  .cover { width: 100%; border-radius: var(--radius); margin-top: 28px; border: 1px solid var(--line); }
+  .prose { font-family: var(--serif); font-size: 1.24rem; line-height: 1.75; color: #dfe3f8; margin: 40px 0 44px; }
+  .prose :global(p) { margin: 0 0 1.2em; }
+  .prose :global(blockquote) { margin: 1.7em 0; padding: 18px 24px; border-left: 3px solid var(--accent); background: rgba(139,123,255,.08); border-radius: 0 12px 12px 0; font-style: italic; color: #f0f1ff; }
   .prose :global(blockquote p) { margin: 0; }
   .prose :global(img) { max-width: 100%; border-radius: 10px; }
-  .prose :global(a) { color: var(--accent); }
-  .prose :global(h2) { margin: 1.8em 0 .6em; }
-  .prose :global(ol), .prose :global(ul) { padding-left: 1.3em; margin: 0 0 1.25em; }
+  .prose :global(a) { color: #9fe8ff; text-decoration-color: rgba(159,232,255,.4); text-underline-offset: 3px; }
+  .prose :global(a:hover) { text-decoration-color: currentColor; }
+  .prose :global(h2) { margin: 1.8em 0 .6em; font-family: var(--display); }
+  .prose :global(ol), .prose :global(ul) { padding-left: 1.3em; margin: 0 0 1.2em; }
   .prose :global(li) { margin-bottom: .5em; }
-  .more { margin-top: 64px; }
+  .prose :global(li::marker) { color: var(--accent-2); font-family: var(--display); }
+  .more { margin-top: 72px; }
   .more h2 { font-size: 1.5rem; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
   .back { margin-top: 40px; }
-  .back a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .back a { color: var(--accent-2); text-decoration: none; font-weight: 500; }
 </style>

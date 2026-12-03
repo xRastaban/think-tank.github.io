@@ -3,19 +3,19 @@ import { fmtDate, readingTime } from '../lib';
 const { article, base } = Astro.props;
 const { title, description, date, tags } = article.data;
 ---
-<article class="card" data-search={`${title} ${description} ${tags.join(' ')}`.toLowerCase()} data-tags={tags.join('|')}>
+<article class="card glass" data-search={`${title} ${description} ${tags.join(' ')}`.toLowerCase()} data-tags={tags.join('|')}>
   <div class="tags">{tags.map((t: string) => <span class="tag">{t}</span>)}</div>
   <h3><a href={`${base}/articles/${article.id}/`}>{title}</a></h3>
   <p>{description}</p>
   <div class="meta">{fmtDate(date)} · {readingTime(article.body)} min read</div>
 </article>
 <style>
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 10px; transition: transform .15s, box-shadow .15s; position: relative; }
-  .card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.06); }
+  .card { padding: 24px; display: flex; flex-direction: column; gap: 12px; transition: transform .2s, border-color .2s, box-shadow .2s; position: relative; }
+  .card:hover { transform: translateY(-3px); border-color: rgba(139,123,255,.5); box-shadow: 0 0 36px rgba(139,123,255,.18); }
   .card h3 { margin: 0; font-size: 1.3rem; }
   .card h3 a { text-decoration: none; }
   .card h3 a::after { content: ''; position: absolute; inset: 0; }
-  .card p { margin: 0; color: var(--muted); font-size: .96rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
   .meta { margin-top: auto; }
 </style>

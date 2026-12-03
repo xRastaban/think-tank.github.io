@@ -1,0 +1,104 @@
+---
+// Decorative solar system: sun, ringed planet, moon, orbiting rocket, drifting asteroids.
+---
+<div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 520 440" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff7d6" /><stop offset="35%" stop-color="#ffd166" /><stop offset="70%" stop-color="#ff8a3d" /><stop offset="100%" stop-color="#ff5e3a" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="corona" cx="50%" cy="50%" r="50%">
+        <stop offset="40%" stop-color="#ffb347" stop-opacity=".35" /><stop offset="100%" stop-color="#ff7b39" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="planet" cx="35%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="#b9a6ff" /><stop offset="45%" stop-color="#6d4fe0" /><stop offset="100%" stop-color="#1c1250" />
+      </radialGradient>
+      <linearGradient id="ring" x1="0" x2="1">
+        <stop offset="0%" stop-color="#3fd0ff" stop-opacity="0" /><stop offset="30%" stop-color="#9fe8ff" stop-opacity=".85" /><stop offset="70%" stop-color="#c4bbff" stop-opacity=".85" /><stop offset="100%" stop-color="#8b7bff" stop-opacity="0" />
+      </linearGradient>
+      <radialGradient id="moon" cx="35%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="#f4f6ff" /><stop offset="60%" stop-color="#aab2d4" /><stop offset="100%" stop-color="#4a5175" />
+      </radialGradient>
+      <radialGradient id="flame" cx="50%" cy="0%" r="100%">
+        <stop offset="0%" stop-color="#fff2b3" /><stop offset="50%" stop-color="#ff9a3d" /><stop offset="100%" stop-color="#ff4d2e" stop-opacity="0" />
+      </radialGradient>
+      <clipPath id="planetClip"><circle cx="250" cy="250" r="78" /></clipPath>
+    </defs>
+
+    <!-- Sun -->
+    <g class="sun">
+      <circle cx="430" cy="80" r="120" fill="url(#corona)" />
+      <circle cx="430" cy="80" r="58" fill="url(#sun)" />
+    </g>
+
+    <!-- Orbit paths -->
+    <ellipse cx="250" cy="250" rx="210" ry="80" fill="none" stroke="rgba(160,170,255,.18)" stroke-dasharray="3 7" transform="rotate(-14 250 250)" />
+    <ellipse cx="250" cy="250" rx="150" ry="150" fill="none" stroke="rgba(160,170,255,.10)" stroke-dasharray="2 8" />
+
+    <!-- Ringed planet -->
+    <g class="planet">
+      <path d="M 120 268 A 135 36 -14 0 1 380 232" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round" opacity=".55" />
+      <circle cx="250" cy="250" r="78" fill="url(#planet)" />
+      <g clip-path="url(#planetClip)" opacity=".35">
+        <path d="M160 225 Q250 205 340 228" stroke="#d9ccff" stroke-width="6" fill="none" />
+        <path d="M165 260 Q250 245 345 262" stroke="#3b2a99" stroke-width="10" fill="none" />
+        <path d="M175 292 Q250 280 330 295" stroke="#d9ccff" stroke-width="4" fill="none" />
+      </g>
+      <path d="M 380 232 A 135 36 -14 0 1 120 268" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round" />
+    </g>
+
+    <!-- Moon orbiting the planet -->
+    <g class="moon-orbit">
+      <g transform="translate(400 250)">
+        <circle r="20" fill="url(#moon)" />
+        <circle cx="-6" cy="-5" r="4" fill="#8890b5" opacity=".7" />
+        <circle cx="7" cy="5" r="3" fill="#8890b5" opacity=".6" />
+        <circle cx="-3" cy="9" r="2" fill="#8890b5" opacity=".6" />
+      </g>
+    </g>
+
+    <!-- Asteroids -->
+    <g class="asteroids" fill="#7d7a8f" stroke="#a9a6bd" stroke-width="1">
+      <path class="a1" d="M60 90 l9 -4 8 5 2 9 -7 6 -10 -1 -5 -8z" />
+      <path class="a2" d="M95 380 l6 -3 6 3 1 6 -5 4 -7 -1 -3 -5z" />
+      <path class="a3" d="M470 360 l7 -3 7 4 1 7 -6 5 -8 -1 -3 -6z" />
+      <path class="a4" d="M30 250 l4 -2 4 2 1 4 -3 3 -5 -1 -2 -3z" />
+    </g>
+
+    <!-- Rocket on the long orbit -->
+    <g class="rocket-orbit">
+      <g class="rocket" transform="translate(460 250) rotate(90)">
+        <ellipse cx="0" cy="22" rx="6" ry="14" fill="url(#flame)" class="flame" />
+        <path d="M0 -26 C 10 -16 11 0 9 14 L -9 14 C -11 0 -10 -16 0 -26 Z" fill="#eef1ff" />
+        <circle cx="0" cy="-6" r="4.5" fill="#3fd0ff" stroke="#1c2a5c" stroke-width="1.5" />
+        <path d="M-9 6 L-17 18 L-9 15 Z M9 6 L17 18 L9 15 Z" fill="#ff5e7e" />
+        <path d="M0 -26 C 5 -21 7 -17 8 -13 L -8 -13 C -7 -17 -5 -21 0 -26 Z" fill="#ff5e7e" />
+      </g>
+    </g>
+  </svg>
+</div>
+<style>
+  .scene { width: 100%; max-width: 520px; aspect-ratio: 520 / 440; }
+  svg { width: 100%; height: 100%; overflow: visible; }
+  .sun { animation: pulse 6s ease-in-out infinite; transform-origin: 430px 80px; }
+  .planet { animation: bob 9s ease-in-out infinite; }
+  .moon-orbit { transform-origin: 250px 250px; animation: spin 26s linear infinite; }
+  .rocket-orbit { transform-origin: 250px 250px; animation: orbit 18s linear infinite; }
+  .flame { animation: flicker .18s ease-in-out infinite alternate; transform-origin: 0 8px; }
+  .asteroids path { transform-box: fill-box; transform-origin: center; animation: tumble 14s linear infinite, drift 11s ease-in-out infinite alternate; }
+  .asteroids .a2 { animation-duration: 19s, 13s; }
+  .asteroids .a3 { animation-duration: 23s, 9s; animation-direction: reverse, alternate; }
+  .asteroids .a4 { animation-duration: 16s, 15s; }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* The rocket follows a tilted elliptical path: rotate, squash, then tilt. */
+  .rocket-orbit { animation: none; offset-path: none; }
+  .rocket { offset-path: path('M 460 250 A 210 80 0 1 1 40 250 A 210 80 0 1 1 460 250'); offset-rotate: auto 90deg; animation: fly 18s linear infinite; transform: none; }
+  .rocket-orbit { transform: rotate(-14deg); transform-origin: 250px 250px; }
+  @keyframes fly { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  @keyframes flicker { to { transform: scaleY(1.35); opacity: .8; } }
+  @keyframes tumble { to { rotate: 360deg; } }
+  @keyframes drift { to { translate: 6px -10px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
