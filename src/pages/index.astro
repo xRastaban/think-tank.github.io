@@ -12,35 +12,13 @@ articles.forEach((a) => a.data.tags.forEach((t) => tagCounts.set(t, (tagCounts.g
 const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
 ---
 <Base>
-  <!-- The rocket: flies a wide loop around the window, in front of the Earth and Moon but behind the text -->
-  <svg class="page-rocket" id="rocket" viewBox="-18 -32 36 136" aria-hidden="true">
-    <defs>
-      <linearGradient id="rk-body" x1="0" x2="1">
-        <stop offset="0" stop-color="#2f3760" /><stop offset=".2" stop-color="#8f9bd0" /><stop offset=".44" stop-color="#f6f8ff" />
-        <stop offset=".6" stop-color="#cdd6fb" /><stop offset=".84" stop-color="#6a76ad" /><stop offset="1" stop-color="#252b50" />
-      </linearGradient>
-      <linearGradient id="rk-fin" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#97a3d8" /><stop offset="1" stop-color="#2a3160" /></linearGradient>
-      <linearGradient id="rk-flame" x1="0" x2="0" y1="0" y2="1">
-        <stop offset="0" stop-color="#fff" /><stop offset=".1" stop-color="#ffe9a8" /><stop offset=".3" stop-color="#ff9a3d" />
-        <stop offset=".62" stop-color="#ff5a1f" stop-opacity=".45" /><stop offset="1" stop-color="#ff3d10" stop-opacity="0" />
-      </linearGradient>
-      <linearGradient id="rk-core" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" /><stop offset=".5" stop-color="#fff3c9" stop-opacity=".85" /><stop offset="1" stop-color="#ffd27a" stop-opacity="0" /></linearGradient>
-      <filter id="rk-soft" x="-300%" y="-10%" width="700%" height="130%"><feGaussianBlur stdDeviation="2.4" /></filter>
-    </defs>
-    <g class="pflame">
-      <path d="M-5.4 15 C-9 40 -3 72 0 102 C3 72 9 40 5.4 15 Z" fill="url(#rk-flame)" filter="url(#rk-soft)" opacity=".85" />
-      <path d="M-4 15 C-5.6 36 -2 60 0 86 C2 60 5.6 36 4 15 Z" fill="url(#rk-flame)" />
-      <path d="M-2 15 C-2.6 26 -0.8 38 0 50 C0.8 38 2.6 26 2 15 Z" fill="url(#rk-core)" />
-    </g>
-    <path d="M-7.6 1 L-15 14.5 L-13.4 18.5 L-6.4 12.5 Z" fill="url(#rk-fin)" />
-    <path d="M7.6 1 L15 14.5 L13.4 18.5 L6.4 12.5 Z" fill="url(#rk-fin)" />
-    <path d="M-4.6 13 L-5.4 17 L5.4 17 L4.6 13 Z" fill="#1c2140" />
-    <path d="M0 -30 C6.6 -22.5 9 -9 8 5 L6.6 14 L-6.6 14 L-8 5 C-9 -9 -6.6 -22.5 0 -30 Z" fill="url(#rk-body)" />
-    <path d="M0 -30 C3.5 -26 5.7 -21.4 7 -16.4 L-7 -16.4 C-5.7 -21.4 -3.5 -26 0 -30 Z" fill="#7c8cff" opacity=".5" />
-    <circle cx="0" cy="-7" r="3.7" fill="#0a0f2c" stroke="#e3e9ff" stroke-width="1.1" />
-    <path d="M-2.1 -8.3 A2.5 2.5 0 0 1 0.4 -9.7" stroke="#8fd8ff" stroke-width=".8" fill="none" stroke-linecap="round" />
-    <path d="M0 5.5 L0 16.5" stroke="#39416e" stroke-width="1.6" stroke-linecap="round" />
-  </svg>
+  <!-- The ship: circles the page in two passes, in front of the Earth and Moon but behind the text -->
+  <div class="ship" id="ship" aria-hidden="true">
+    <div class="ship-in">
+      <span class="trail"><b></b><i></i><i></i><i></i></span>
+      <img src={withBase('/images/ship.webp')} alt="" width="640" height="274" decoding="async" />
+    </div>
+  </div>
 
   <section class="hero wrap">
     <img class="moon" src={withBase('/images/moon.webp')} alt="" width="720" height="720" decoding="async" />
@@ -82,32 +60,86 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
   <p slot="credit" class="wrap credit">Earth imagery: NASA Earth Observatory (Blue Marble, Earth at Night). Clouds: Tom Patterson, shadedrelief.com. Moon: NASA's Scientific Visualization Studio.</p>
 </Base>
 <script>
-  // The rocket loops around the whole window, nose pointed along its path.
+  // The ship flies past in two passes, with a moment out of sight between them. On the first it comes in
+  // over the top and across the Earth. On the second it climbs back the other way: up the left-hand
+  // margin past the Moon where there is one, otherwise up across the Earth. It is shown the other way
+  // round on each pass, so its lit upper side always faces the sun at the top right of the page.
   {
-    const r = document.getElementById('rocket')!;
+    const ship = document.getElementById('ship')!;
+    const picture = ship.querySelector('img')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const PERIOD = 62000; // one lap, in milliseconds
-    const START = -1.1; // where on the loop it begins: above the Earth, heading for the sun
-    const pos = (t: number) => {
-      const a = START + (t / PERIOD) * Math.PI * 2;
-      const cx = innerWidth / 2, cy = innerHeight / 2, rx = innerWidth * 0.44, ry = innerHeight * 0.36;
-      // a gentle wobble makes the loop feel flown rather than drawn
-      return [cx + rx * Math.cos(a), cy + ry * Math.sin(a) + Math.sin(a * 3) * 18];
+    // Routes are lines of points across the window: 0 to 1 across, 0 to 1 down; anything outside that
+    // is out of sight. Each keeps clear of the text when the page is at the top.
+    const OVER_THE_TOP = [[0.30, -0.30], [0.40, -0.02], [0.56, 0.12], [0.76, 0.155], [0.915, 0.34], [0.945, 0.68], [0.91, 1.02], [0.86, 1.30]];
+    const OVER_THE_TOP_PHONE = [[0.02, -0.34], [0.16, -0.03], [0.40, 0.12], [0.72, 0.21], [1.04, 0.32], [1.42, 0.42]];
+    const UP_THE_MARGIN = [[0.36, 1.34], [0.18, 1.03], [0.075, 0.70], [0.055, 0.34], [0.10, -0.02], [0.18, -0.34]];
+    const UP_ACROSS_THE_EARTH = [[1.32, 0.58], [0.99, 0.43], [0.76, 0.25], [0.57, 0.05], [0.46, -0.32]];
+    const REST = [3500, 2000]; // milliseconds out of sight after each pass
+    const SPEED = 0.3; // ship-lengths flown each second
+    const START = 2.3; // where it begins: this far along the first route's points, above the Earth
+    const MIDDLE = [0.452, 0.49]; // the middle of the hull inside its picture
+
+    // Each route as a smooth curve, measured so the ship keeps an even speed along it
+    type Path = { pts: number[][]; run: number[]; total: number; time: number };
+    let w = 0, h = 0, cycle = 0, lead = 0;
+    let paths: Path[] = [];
+    const measure = () => {
+      w = innerWidth; h = innerHeight;
+      const speed = (SPEED * ship.offsetWidth) / 1000; // pixels per millisecond
+      // The left-hand margin is only free on a wide window, and a phone has no room down the right
+      const routes = [w < 860 ? OVER_THE_TOP_PHONE : OVER_THE_TOP, w >= 1320 ? UP_THE_MARGIN : UP_ACROSS_THE_EARTH];
+      paths = routes.map((route) => {
+        const P = [route[0], ...route, route[route.length - 1]].map(([u, v]) => [u * w, v * h]);
+        const pts: number[][] = [], run = [0];
+        for (let i = 1; i < P.length - 2; i++) {
+          for (let j = 0; j < 40; j++) {
+            const t = j / 40, t2 = t * t, t3 = t2 * t;
+            pts.push([0, 1].map((k) => 0.5 * (2 * P[i][k] + (P[i + 1][k] - P[i - 1][k]) * t
+              + (2 * P[i - 1][k] - 5 * P[i][k] + 4 * P[i + 1][k] - P[i + 2][k]) * t2
+              + (3 * P[i][k] - P[i - 1][k] - 3 * P[i + 1][k] + P[i + 2][k]) * t3)));
+          }
+        }
+        pts.push(P[P.length - 2]);
+        for (let i = 1; i < pts.length; i++) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        const total = run[run.length - 1];
+        return { pts, run, total, time: total / speed };
+      });
+      cycle = paths.reduce((sum, p, i) => sum + p.time + REST[i], 0);
+      lead = paths[0].run[Math.round(START * 40)] / speed;
+    };
+    // The point a given distance along a route
+    const along = ({ pts, run, total }: Path, d: number) => {
+      d = Math.max(0, Math.min(total, d));
+      let lo = 0, hi = run.length - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (run[mid] <= d) lo = mid; else hi = mid; }
+      const f = (d - run[lo]) / (run[hi] - run[lo] || 1);
+      return [pts[lo][0] + (pts[hi][0] - pts[lo][0]) * f, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * f];
+    };
+    const place = (t: number) => {
+      if (innerWidth !== w || innerHeight !== h) measure();
+      let left = (t + lead) % cycle, n = 0;
+      while (left >= paths[n].time + REST[n]) left -= paths[n].time + REST[n++];
+      const path = paths[n], s = left / path.time;
+      if (s >= 1 || !picture.naturalWidth) { ship.style.opacity = '0'; return; } // resting, or the picture has not arrived
+      const d = s * path.total;
+      const [x, y] = along(path, d), [ax, ay] = along(path, d - 14), [bx, by] = along(path, d + 14);
+      const heading = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
+      // The picture has the nose at the left. The first pass shows it mirrored, nose to the right.
+      ship.classList.toggle('flip', n === 0);
+      ship.style.transform = `translate(${x - ship.offsetWidth * MIDDLE[0]}px, ${y - ship.offsetHeight * MIDDLE[1]}px) rotate(${heading + (n === 0 ? 0 : 180)}deg)`;
+      ship.style.opacity = String(Math.min(1, s / 0.03, (1 - s) / 0.03));
     };
     let t0 = 0;
     const tick = (now: number) => {
       t0 ||= now;
-      const t = now - t0;
-      const [x, y] = pos(t), [x2, y2] = pos(t + 60);
-      const ang = (Math.atan2(y2 - y, x2 - x) * 180) / Math.PI + 90;
-      const scale = innerWidth < 700 ? 0.75 : 1.15;
-      // (18, 26) is the middle of the rocket's body inside its drawing
-      r.style.transform = `translate(${x - 18}px, ${y - 26}px) rotate(${ang}deg) scale(${scale})`;
-      r.style.opacity = '1';
+      place(now - t0);
       if (!still) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    if (still) addEventListener('resize', () => requestAnimationFrame(tick));
+    if (still) {
+      addEventListener('resize', () => place(0));
+      picture.addEventListener('load', () => place(0));
+    }
   }
   const q = document.getElementById('q') as HTMLInputElement;
   const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
@@ -129,13 +161,27 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
   apply();
 </script>
 <style>
-  /* Layers, back to front: stars, then the Earth and Moon, then the rocket, then text and cards. */
+  /* Layers, back to front: stars, then the Earth and Moon, then the ship, then text and cards. */
   .hero-copy, .front { position: relative; z-index: 2; }
 
-  .page-rocket { position: fixed; left: 0; top: 0; width: 36px; height: 136px; z-index: 1; opacity: 0; pointer-events: none; transform-origin: 18px 26px; will-change: transform; filter: drop-shadow(0 0 7px rgba(255,160,80,.4)); }
-  .pflame { animation: flicker .16s ease-in-out infinite alternate; transform-origin: 0 15px; }
-  @keyframes flicker { to { transform: scaleY(1.12) scaleX(.94); opacity: .86; } }
-  @media (prefers-reduced-motion: reduce) { .pflame { animation: none; } }
+  /* The ship. --w is the width of its picture; the hull is nine tenths of that. */
+  .ship { --w: clamp(118px, 15.5vw, 224px); position: fixed; left: 0; top: 0; z-index: 1; width: var(--w); height: calc(var(--w) * 274 / 640);
+    opacity: 0; pointer-events: none; transform-origin: 45.2% 49%; will-change: transform; }
+  .ship-in { position: absolute; inset: 0; transform-origin: 45.2% 49%; }
+  .ship.flip .ship-in { transform: scaleX(-1); }
+  .ship img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  /* The exhaust: a soft tail of glow, with a brighter thread behind each row of engines */
+  .trail b { position: absolute; left: 80%; top: 13%; width: 135%; height: 75%; transform-origin: 0 50%;
+    background: radial-gradient(farthest-side at 0% 50%, rgba(150,182,255,.46), rgba(124,112,255,.22) 36%, rgba(124,108,255,.06) 70%, rgba(124,108,255,0));
+    filter: blur(5px); animation: thrust 2.3s ease-in-out infinite alternate; }
+  .trail i { position: absolute; left: 86%; top: 50.4%; width: 92%; height: 6%; margin-top: -3%; transform-origin: 0 50%;
+    background: linear-gradient(90deg, rgba(226,240,255,.85), rgba(132,180,255,.5) 20%, rgba(140,124,255,.18) 58%, rgba(140,124,255,0));
+    clip-path: polygon(0 0, 100% 44%, 100% 56%, 0 100%); filter: blur(1.3px);
+    animation: thrust 1.4s ease-in-out infinite alternate; }
+  .trail i:nth-of-type(1) { left: 84%; top: 32.1%; width: 80%; animation-duration: 1.1s; }
+  .trail i:nth-of-type(3) { left: 82.5%; top: 68.4%; width: 74%; animation-duration: 1.7s; animation-delay: -.6s; }
+  @keyframes thrust { from { transform: scaleX(1); opacity: 1; } to { transform: scaleX(.86); opacity: .8; } }
+  @media (prefers-reduced-motion: reduce) { .trail b, .trail i { animation: none; } }
 
   /* The hero. --s is the width of the Earth's square (the planet itself is 80% of that), --m the empty
      margin either side of the page's 1100px column, and --off how far the square hangs past the

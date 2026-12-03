@@ -55,10 +55,13 @@ The Earth and Moon on the site are drawn from public-domain imagery:
 
 The NASA Earth maps were taken from the open-source [three-globe](https://github.com/vasturiano/three-globe) package, the Natural Earth III maps from the [webgl-earth](https://github.com/turban/webgl-earth) project, and the Moon maps from the [globe.gl](https://github.com/vasturiano/globe.gl) package.
 
-Three small scripts turn those sources into the pictures the site uses. None of them runs during a normal build; they are here so the pictures can be remade:
+The ship that flies around the home page is cut out of a picture Alison supplied. That picture is not kept in this repository.
+
+Four small scripts turn those sources into the pictures the site uses. None of them runs during a normal build; they are here so the pictures can be remade:
 
 - `scripts/make-earth-textures.py` resizes the Earth maps into the four files in `public/textures/`, and softens the city lights into a smooth glow.
 - `scripts/make-moon.py` renders `public/images/moon.webp`: the Moon as a globe, lit from the right.
 - `scripts/make-planet.py` paints `public/images/planet.webp`, the rust-coloured planet on the featured card. It uses no outside imagery: the surface is generated.
+- `scripts/make-ship.py` lifts the ship off its black background and saves `public/images/ship.webp`, with a solid hull and see-through engine glow.
 
-The sun sits to the upper right, and the Earth, the Moon and the planet are all lit from that side. The three numbers at the top of `src/components/SpaceScene.astro` move the sun and the Earth's lighting together. The Moon and planet pictures have the light painted in, so after a big move they need remaking with a matching `SUN` direction in their scripts.
+The sun sits to the upper right, and the Earth, the Moon and the planet are all lit from that side. The ship is lit along its upper side, and the page mirrors it on one of its two passes so that side keeps facing the sun. The three numbers at the top of `src/components/SpaceScene.astro` move the sun and the Earth's lighting together. The Moon and planet pictures have the light painted in, so after a big move they need remaking with a matching `SUN` direction in their scripts.
