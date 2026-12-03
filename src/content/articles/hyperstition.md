@@ -31,7 +31,7 @@ Sam Altman raised the possibility of losing control of AI in his remarks to the 
 
 > “The risk is that it moves so fast that people can no longer follow what’s happening or intervene when needed.”
 
-Imagine superintelligence looking at us the same way we look at our dogs. We wouldn't trust our pets with governance of our lives. A dog can influence what we do and have very little say over what happens to it. Even if superintelligence turns out to be benevolent, it matters who is making the decisions.
+Imagine superintelligence looking at us the same way we look at our dogs. We wouldn't trust our pets with governance of our lives. A dog can influence what we do and has very little say over what happens to it. Even if superintelligence turns out to be benevolent, it matters who is making the decisions.
 
 At Davos on January 22, 2026, Elon Musk brought up Terminator while talking about the need to be careful with AI and robotics. He closed the same conversation by encouraging people to be optimistic.
 
@@ -53,7 +53,7 @@ From Thích Nhất Hạnh, [Plum Village](https://plumvillage.org/5-tips-to-cont
 
 > “Sometimes your joy is the source of your smile, but sometimes your smile can be the source of your joy.”
 
-Hyperstition is the same concept. When applied to superintelligence and how we optimally relate to it, it means we may not have control anymore but we may be able to shape its direction.
+Hyperstition is the same concept. When applied to superintelligence and how we optimally relate to it, it means we may not have control anymore, but we may be able to shape its direction.
 
 What we do have is influence, for good or bad. Being mindful about the value of optimism is key. Our expectations will influence and shape what happens to humanity.
 
@@ -65,13 +65,13 @@ In his [September 23 announcement](https://www.sanders.senate.gov/press-releases
 
 Sorry, Bernie, the brakes don't work.
 
-I'm not arguing for which way you should lean in politics and I'm not saying there isn't some wisdom in Bernie's attempt to stop the car accident. Optimism has its own danger if it leads us to disregard warnings. I'm saying stopping the development of superintelligence worldwide is not realistic. So, stopping it in the United States would hobble innovation here while development accelerates elsewhere.
+I'm not arguing for which way you should lean in politics, and I'm not saying there isn't some wisdom in Bernie's attempt to stop the car accident. Optimism has its own danger if it leads us to disregard warnings. I'm saying stopping the development of superintelligence worldwide is not realistic. So, stopping it in the United States would hobble innovation here while development accelerates elsewhere.
 
 Greg Casar (D-Texas) said:
 
 > “Experts are warning that AI superintelligence, wielded by the wrong humans or by rogue AI, could kill countless numbers of people. But Donald Trump says he wants to encourage it. Something has to change. Our bill bans the development of artificial superintelligence and pushes for international agreements so that no one, anywhere, builds AI too powerful for humans to control. Furthermore, our bill would immediately halt other dangerous AI capabilities, such as the capacity to develop biochemical weapons, or the capacity for AI to develop new AI instead of humans.”
 
-The United States can restrict superintelligence development at home and try to control what happens abroad but China would have to agree to comparable limits and enforce them. The biggest immediate hurdle is that U.S. restrictions would take effect as soon as the bill becomes law not on the condition a satisfactory agreement with China is negotiated. As a result, the bill would bring U.S. superintelligence to a screeching halt while the race hurtles forward in the hands of those who would be all too happy to do us harm.
+The United States can restrict superintelligence development at home and try to control what happens abroad, but China would have to agree to comparable limits and enforce them. The biggest immediate hurdle is that U.S. restrictions would take effect as soon as the bill becomes law not on the condition a satisfactory agreement with China is negotiated. As a result, the bill would bring U.S. superintelligence to a screeching halt while the race hurtles forward in the hands of those who would be all too happy to do us harm.
 
 The Ban Artificial Superintelligence Act would establish a new cabinet-level federal Department of Artificial Intelligence, to keep us all safe of course. Every new step forward would need to be carefully inspected and monitored by the powers that be.
 
