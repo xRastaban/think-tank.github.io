@@ -1,10 +1,31 @@
 ---
-// Decorative scene: the sun, a rotating Earth rendered from real satellite imagery, and drifting asteroids.
+// The hero's space scene: a rotating Earth rendered from real satellite imagery, and the sun as a small
+// starburst beyond the planet's upper right edge. The Earth is lit from the side the sun sits on.
 import { withBase } from '../lib';
 const tex = (name: string) => withBase(`/textures/earth-${name}.jpg`);
 
-// A simple drawn Earth. It shows for a moment while the imagery loads (as a plain blue globe),
-// and in full only if the browser cannot run the 3D version.
+// Where the sunlight comes from, as seen on screen. Change these three numbers to move the sun:
+const SUN_ANGLE = 33; // degrees above horizontal, on the right
+const SUN_TOWARD_VIEWER = 0.22; // 0 = exactly side-on (half the Earth dark), 1 = sun behind the viewer (all day)
+const SUN_DISTANCE = 1.28; // the starburst's distance from Earth's centre, in Earth radii
+
+const EARTH_R = 40; // Earth's radius as a percentage of the scene's width (the shader's R = 0.8 of half of it)
+const ang = (SUN_ANGLE * Math.PI) / 180;
+const flat = Math.sqrt(1 - SUN_TOWARD_VIEWER ** 2);
+const sun = [Math.cos(ang) * flat, Math.sin(ang) * flat, SUN_TOWARD_VIEWER].map((v) => v.toFixed(4)).join(',');
+const flareX = (50 + Math.cos(ang) * EARTH_R * SUN_DISTANCE).toFixed(2);
+const flareY = (50 - Math.sin(ang) * EARTH_R * SUN_DISTANCE).toFixed(2);
+
+// Rays of the starburst as [angle in degrees, length, half-width, opacity]; lengths are in scene-width percent.
+let seed = 11;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const rays: number[][] = [];
+[10, 100, 190, 280].forEach((deg) => rays.push([deg, 21 + rnd() * 6, 0.4, 0.95]));
+[55, 145, 235, 325].forEach((deg) => rays.push([deg + rnd() * 8 - 4, 11 + rnd() * 5, 0.32, 0.7]));
+for (let i = 0; i < 12; i++) rays.push([i * 30 + 20 + rnd() * 14, 5 + rnd() * 6, 0.24, 0.42]);
+
+// A simple drawn Earth. It shows as a plain globe while the imagery loads, and in full only if the
+// browser cannot run the 3D version.
 const land = [
   'M20 190 C40 175 80 172 100 185 C112 195 105 210 92 215 C85 225 78 240 70 250 C62 252 55 245 50 235 C40 225 28 215 20 205 Z',
   'M70 252 C78 258 85 262 92 270 C100 280 98 295 90 310 C84 322 78 330 74 334 C70 322 68 305 66 290 C62 275 64 262 70 252 Z',
@@ -14,40 +35,29 @@ const land = [
 const clouds = [[30, 198, 26], [112, 238, 30], [56, 286, 22], [176, 181, 28], [120, 320, 26], [66, 224, 18]];
 ---
 <div class="scene" aria-hidden="true">
-  <svg viewBox="0 0 520 440" xmlns="http://www.w3.org/2000/svg">
+  <!-- A small Moon beside the Earth, for screens too narrow for the large one at the page's left edge -->
+  <img class="moonlet" src={withBase('/images/moon.webp')} alt="" width="720" height="720" decoding="async" />
+  <!-- Drawn Earth: placeholder while loading, full stand-in without WebGL -->
+  <svg class="earth-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <radialGradient id="sun" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#fff7d6" /><stop offset="35%" stop-color="#ffd166" /><stop offset="70%" stop-color="#ff8a3d" /><stop offset="100%" stop-color="#ff5e3a" stop-opacity="0" />
-      </radialGradient>
-      <radialGradient id="corona" cx="50%" cy="50%" r="50%">
-        <stop offset="40%" stop-color="#ffb347" stop-opacity=".35" /><stop offset="100%" stop-color="#ff7b39" stop-opacity="0" />
-      </radialGradient>
-      <radialGradient id="moon" cx="35%" cy="30%" r="75%">
-        <stop offset="0%" stop-color="#f4f6ff" /><stop offset="60%" stop-color="#aab2d4" /><stop offset="100%" stop-color="#4a5175" />
-      </radialGradient>
       <clipPath id="planetClip"><circle cx="250" cy="250" r="90" /></clipPath>
-      <radialGradient id="ocean" cx="62%" cy="34%" r="80%">
+      <radialGradient id="ocean" cx="70%" cy="30%" r="85%">
         <stop offset="0%" stop-color="#3f8fe0" /><stop offset="45%" stop-color="#1657b0" /><stop offset="100%" stop-color="#071d52" />
       </radialGradient>
-      <radialGradient id="shade" cx="50%" cy="50%" r="50%" fx="72%" fy="28%">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity=".14" /><stop offset="40%" stop-color="#ffffff" stop-opacity="0" />
-        <stop offset="78%" stop-color="#020617" stop-opacity=".55" /><stop offset="100%" stop-color="#01030d" stop-opacity=".92" />
+      <!-- Night: everything outside a wide circle centred far off toward the sun, which draws the curved
+           edge between day and night in about the same place as on the real globe -->
+      <radialGradient id="shade" cx="140.6%" cy="-8.8%" r="139%">
+        <stop offset="0%" stop-color="#01030d" stop-opacity="0" /><stop offset="79%" stop-color="#01030d" stop-opacity="0" />
+        <stop offset="85.6%" stop-color="#01030d" stop-opacity=".6" /><stop offset="92%" stop-color="#01030d" stop-opacity=".93" />
+        <stop offset="100%" stop-color="#01030d" stop-opacity=".97" />
       </radialGradient>
       <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-        <stop offset="76%" stop-color="#6fd0ff" stop-opacity="0" /><stop offset="81%" stop-color="#7fd6ff" stop-opacity=".5" />
-        <stop offset="88%" stop-color="#3aa0ff" stop-opacity=".16" /><stop offset="100%" stop-color="#3aa0ff" stop-opacity="0" />
+        <stop offset="84%" stop-color="#6fd0ff" stop-opacity="0" /><stop offset="87.5%" stop-color="#7fd6ff" stop-opacity=".5" />
+        <stop offset="93%" stop-color="#3aa0ff" stop-opacity=".14" /><stop offset="100%" stop-color="#3aa0ff" stop-opacity="0" />
       </radialGradient>
     </defs>
-
-    <!-- Sun -->
-    <g class="sun">
-      <circle cx="430" cy="80" r="120" fill="url(#corona)" />
-      <circle cx="430" cy="80" r="58" fill="url(#sun)" />
-    </g>
-
-    <!-- Drawn Earth: placeholder while loading, full fallback without WebGL -->
-    <g class="earth-svg" transform="translate(235 255) scale(1.389) translate(-250 -250)">
-      <circle cx="250" cy="250" r="112" fill="url(#halo)" />
+    <circle cx="50" cy="50" r="46" fill="url(#halo)" />
+    <g transform="translate(50 50) scale(0.4444) translate(-250 -250)">
       <circle cx="250" cy="250" r="90" fill="url(#ocean)" />
       <g class="detail" clip-path="url(#planetClip)">
         <g transform="translate(160 0)">
@@ -59,30 +69,37 @@ const clouds = [[30, 198, 26], [112, 238, 30], [56, 286, 22], [176, 181, 28], [1
       </g>
       <circle cx="250" cy="250" r="90" fill="url(#shade)" />
     </g>
-
-    <!-- Small moon for narrow screens (the big one sits at the page's left edge on wide screens) -->
-    <g class="scene-moon" transform="translate(62 372)">
-      <circle r="20" fill="url(#moon)" />
-      <circle cx="-7" cy="-5" r="4.5" fill="#8890b5" opacity=".7" /><circle cx="8" cy="6" r="3" fill="#8890b5" opacity=".6" />
-    </g>
-
-    <!-- Asteroids -->
-    <g class="asteroids" fill="#7d7a8f" stroke="#a9a6bd" stroke-width="1">
-      <path class="a1" d="M60 90 l9 -4 8 5 2 9 -7 6 -10 -1 -5 -8z" />
-      <path class="a2" d="M112 408 l6 -3 6 3 1 6 -5 4 -7 -1 -3 -5z" />
-      <path class="a3" d="M470 360 l7 -3 7 4 1 7 -6 5 -8 -1 -3 -6z" />
-      <path class="a4" d="M30 250 l4 -2 4 2 1 4 -3 3 -5 -1 -2 -3z" />
-    </g>
   </svg>
 
-  <!-- The real thing: drawn with WebGL from the imagery in public/textures. Drag it sideways to spin it. -->
+  <!-- The real thing: drawn with WebGL from the imagery in public/textures -->
   <canvas
     class="earth"
     id="earth"
     data-day={tex('day')}
     data-night={tex('night')}
     data-clouds={tex('clouds')}
-    data-water={tex('water')}></canvas>
+    data-water={tex('water')}
+    data-sun={sun}></canvas>
+  <!-- An invisible disc over the planet that takes the mouse or finger: drag it sideways to spin the globe -->
+  <div class="grab" id="earth-grab"></div>
+
+  <!-- The sun: a bright core, a warm glow and thin rays, blended over whatever lies behind -->
+  <svg class="flare" viewBox="-30 -30 60 60" style={`left:${flareX}%;top:${flareY}%`} xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="fl-glow">
+        <stop offset="0" stop-color="#fff" /><stop offset=".07" stop-color="#fff6de" /><stop offset=".16" stop-color="#ffd08a" stop-opacity=".8" />
+        <stop offset=".34" stop-color="#ff9a3d" stop-opacity=".4" /><stop offset=".62" stop-color="#ff6a1f" stop-opacity=".13" /><stop offset="1" stop-color="#ff5a10" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="fl-ray" x1="0" x2="1">
+        <stop offset="0" stop-color="#fff8e6" /><stop offset=".3" stop-color="#ffc680" stop-opacity=".55" /><stop offset="1" stop-color="#ff8a30" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <circle class="glow" r="15" fill="url(#fl-glow)" />
+    <g class="rays">
+      {rays.map(([deg, len, w, o]) => <polygon points={`0,${-w} ${len.toFixed(2)},0 0,${w}`} transform={`rotate(${deg.toFixed(1)})`} fill="url(#fl-ray)" opacity={o} />)}
+    </g>
+    <circle r="1.25" fill="#fff" />
+  </svg>
 </div>
 
 <script>
@@ -93,6 +110,7 @@ const clouds = [[30, 198, 26], [112, 238, 30], [56, 286, 22], [176, 181, 28], [1
 
   function startEarth(canvas: HTMLCanvasElement) {
     const scene = canvas.closest('.scene') as HTMLElement;
+    const grab = document.getElementById('earth-grab') as HTMLElement;
     const fallback = () => {
       scene.classList.remove('gl');
       scene.classList.add('fallback');
@@ -105,7 +123,8 @@ const clouds = [[30, 198, 26], [112, 238, 30], [56, 286, 22], [176, 181, 28], [1
     } catch {
       ctx = null;
     }
-    if (!ctx || ctx.getParameter(ctx.MAX_TEXTURE_SIZE) < 2048) return fallback();
+    const maxTex = ctx ? (ctx.getParameter(ctx.MAX_TEXTURE_SIZE) as number) : 0;
+    if (!ctx || maxTex < 2048) return fallback();
     const gl = ctx;
 
     // Smooth texture filtering needs screen-space derivatives to avoid a visible seam at the date line.
@@ -162,31 +181,37 @@ void main() {
   float ndl = dot(n, uSun);
   float diff = max(ndl, 0.0);
   float dayAmt = smoothstep(-0.12, 0.20, ndl);
+  float night = 1.0 - smoothstep(-0.24, 0.02, ndl);
   float rim = pow(1.0 - n.z, 2.4);
 
-  // Surface
+  // Surface in sunlight
   vec3 alb = pow(day, vec3(2.2));
   alb = mix(alb, alb * vec3(0.85, 1.15, 1.55) + vec3(0.0, 0.004, 0.016), water);
-  vec3 col = alb * (diff * 2.6 * (1.0 - 0.5 * shadow) + 0.006);
+  vec3 col = alb * diff * 2.6 * (1.0 - 0.5 * shadow);
+
+  // The night side is never quite black: faint blue moonlight keeps the continents readable
+  float lum = dot(alb, vec3(0.30, 0.55, 0.15));
+  col += vec3(0.42, 0.56, 1.0) * (lum / (lum + 0.30)) * 0.040 * (1.0 - dayAmt);
 
   // Sunlight glinting off the oceans
   vec3 hv = normalize(uSun + vec3(0.0, 0.0, 1.0));
   float ndh = max(dot(n, hv), 0.0);
   col += vec3(1.0, 0.92, 0.78) * (pow(ndh, 300.0) * 0.5 + pow(ndh, 48.0) * 0.03) * water * dayAmt;
 
-  // Clouds, warmer where the sun is low
+  // Clouds: white in daylight, warmer where the sun is low, a faint grey veil at night
   float c = smoothstep(0.04, 0.70, cloud);
-  vec3 cc = vec3(diff * 2.3 + 0.003) * mix(vec3(1.0, 0.66, 0.46), vec3(1.0), smoothstep(-0.02, 0.24, ndl));
-  col = mix(col, cc, c * 0.94);
+  vec3 cc = vec3(diff * 2.3) * mix(vec3(1.0, 0.62, 0.42), vec3(1.0), smoothstep(-0.02, 0.24, ndl))
+          + vec3(0.45, 0.58, 1.0) * 0.016 * (1.0 - dayAmt);
+  col = mix(col, cc, c * mix(0.55, 0.94, dayAmt));
 
   // Air: blue haze that thickens toward the edge, and a thin sunset band along the day/night line
   col = col * (1.0 - 0.35 * rim) + vec3(0.16, 0.42, 1.0) * dayAmt * (0.05 + 0.85 * rim);
   float dusk = smoothstep(-0.25, -0.02, ndl) * (1.0 - smoothstep(-0.02, 0.25, ndl));
   col += vec3(1.0, 0.45, 0.20) * dusk * (0.002 + 0.035 * rim);
 
-  // City lights on the night side
-  float night = 1.0 - smoothstep(-0.20, 0.06, ndl);
-  col += vec3(1.0, 0.72, 0.40) * lights * lights * night * (1.0 - 0.9 * c) * 2.2;
+  // City lights: deep orange where faint, warm gold at the bright centres, dimmed under cloud
+  vec3 gold = mix(vec3(1.0, 0.46, 0.13), vec3(1.0, 0.80, 0.50), smoothstep(0.20, 0.95, lights));
+  col += gold * lights * night * (1.0 - 0.55 * c) * (1.0 - 0.6 * rim) * 1.9;
 
   col = 1.0 - exp(-col * 1.15);
   col = pow(col, vec3(0.4545));
@@ -194,7 +219,8 @@ void main() {
   // Glow of the atmosphere beyond the edge, brighter on the sunlit side
   float h = max(d - R, 0.0) / (1.0 - R);
   float lit = smoothstep(-0.60, 0.50, dot(p / max(d, 1e-5), uSun.xy) + 0.25);
-  float glow = (exp(-h * 10.0) * 0.78 + exp(-h * 3.0) * 0.26) * (0.08 + 0.92 * lit) * (1.0 - smoothstep(0.7, 1.0, h));
+  float fade = (1.0 - h) * (1.0 - h); // reaches zero, gently, at the canvas edge
+  float glow = (exp(-h * 10.0) * 0.78 + exp(-h * 2.6) * 0.26 * fade) * (0.08 + 0.92 * lit) * (1.0 - smoothstep(0.85, 1.0, h));
   vec3 gcol = mix(vec3(0.25, 0.55, 1.0), vec3(0.70, 0.88, 1.0), exp(-h * 18.0));
 
   float inside = 1.0 - smoothstep(R - 1.5 * px, R + 0.5 * px, d);
@@ -228,8 +254,8 @@ void main() {
     const uRes = uni('uRes');
     const uRot = uni('uRot');
     const uCloud = uni('uCloud');
-    // The sun sits up and to the right of the Earth in the scene, a little toward the viewer.
-    gl.uniform3f(uni('uSun'), 0.644, 0.579, 0.5);
+    const [sx, sy, sz] = canvas.dataset.sun!.split(',').map(Number);
+    gl.uniform3f(uni('uSun'), sx, sy, sz);
 
     // Fetching each picture ourselves, rather than through an <img> tag, keeps it usable as a WebGL
     // texture wherever the page is hosted, and decodes it without stalling the page.
@@ -249,10 +275,20 @@ void main() {
         img.src = url;
       });
     };
+    // A device with a small texture limit gets the picture shrunk to fit.
+    const fit = (img: TexImageSource): TexImageSource => {
+      const w = (img as ImageBitmap).width, h = (img as ImageBitmap).height;
+      if (w <= maxTex) return img;
+      const small = document.createElement('canvas');
+      small.width = maxTex;
+      small.height = Math.round((h * maxTex) / w);
+      small.getContext('2d')!.drawImage(img as CanvasImageSource, 0, 0, small.width, small.height);
+      return small;
+    };
     const addTexture = (unit: number, name: string, img: TexImageSource, format: number) => {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texImage2D(gl.TEXTURE_2D, 0, format, format, gl.UNSIGNED_BYTE, img);
+      gl.texImage2D(gl.TEXTURE_2D, 0, format, format, gl.UNSIGNED_BYTE, fit(img));
       if ('close' in img) img.close(); // the GPU has its own copy now
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -269,10 +305,11 @@ void main() {
 
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const BASE = (Math.PI * 2) / 170; // one full turn every 170 seconds
-    const TILT = 0.36; // north pole leans toward the viewer
+    const TILT = 0.30; // north pole leans toward the viewer
     const ROLL = -0.3; // and to the right
     const ct = Math.cos(TILT), st = Math.sin(TILT), cr = Math.cos(ROLL), sr = Math.sin(ROLL);
-    let spin = (100 * Math.PI) / 180; // start over North America
+    const START = 98; // the longitude, in degrees west, that faces us when the page opens: North America, with night still on the Pacific
+    let spin = (START * Math.PI) / 180;
     let vel = BASE;
     let drift = 0;
     let last = 0;
@@ -283,7 +320,7 @@ void main() {
     let lastMove = 0;
 
     const resize = () => {
-      const size = Math.max(2, Math.min(820, Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 3))));
+      const size = Math.max(2, Math.min(1100, Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 3))));
       if (canvas.width !== size) {
         canvas.width = canvas.height = size;
         gl.viewport(0, 0, size, size);
@@ -326,19 +363,19 @@ void main() {
     });
 
     // Drag sideways to spin the globe; it coasts back to its normal speed when released.
-    canvas.addEventListener('pointerdown', (e) => {
+    grab.addEventListener('pointerdown', (e) => {
       dragging = true;
       lastX = e.clientX;
       lastMove = performance.now();
       vel = 0;
-      canvas.setPointerCapture(e.pointerId);
-      canvas.classList.add('grabbing');
+      grab.setPointerCapture(e.pointerId);
+      grab.classList.add('grabbing');
       request();
     });
-    canvas.addEventListener('pointermove', (e) => {
+    grab.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       const now = performance.now();
-      const turn = (e.clientX - lastX) / (canvas.clientWidth * 0.4);
+      const turn = (e.clientX - lastX) / (grab.clientWidth * 0.5);
       const dt = Math.max(0.008, (now - lastMove) / 1000);
       spin += turn;
       vel = vel * 0.6 + (turn / dt) * 0.4;
@@ -352,11 +389,11 @@ void main() {
       if (performance.now() - lastMove > 120) vel = 0;
       vel = Math.max(-6, Math.min(6, vel));
       last = performance.now();
-      canvas.classList.remove('grabbing');
+      grab.classList.remove('grabbing');
       request();
     };
-    canvas.addEventListener('pointerup', release);
-    canvas.addEventListener('pointercancel', release);
+    grab.addEventListener('pointerup', release);
+    grab.addEventListener('pointercancel', release);
 
     const d = canvas.dataset;
     Promise.all([loadImage(d.day!), loadImage(d.night!), loadImage(d.clouds!), loadImage(d.water!)])
@@ -386,30 +423,29 @@ void main() {
 </script>
 
 <style>
-  .scene { position: relative; width: 100%; max-width: 520px; aspect-ratio: 520 / 440; }
-  svg { width: 100%; height: 100%; overflow: visible; }
-  .sun { animation: pulse 6s ease-in-out infinite; transform-origin: 430px 80px; }
-
-  /* The canvas is a square around the Earth; the planet fills 80% of it and the glow uses the rest. */
-  .earth { position: absolute; left: 15.14%; top: 22.44%; width: 60.1%; aspect-ratio: 1; opacity: 0; transition: opacity 1.2s ease; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-  .earth.grabbing { cursor: grabbing; }
-  .earth-svg { transition: opacity 1.2s ease; }
+  /* A square. The planet fills 80% of it; the remaining band holds the atmosphere's glow. */
+  .scene { position: relative; width: 100%; aspect-ratio: 1; }
+  .earth-svg, .earth { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .earth-svg { overflow: visible; transition: opacity 1.2s ease; }
+  .earth { opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+  .grab { position: absolute; inset: 10%; border-radius: 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .grab.grabbing { cursor: grabbing; }
   /* The drawn Earth starts as a plain blue globe. If the real one still has not arrived after ten
      seconds (a very slow connection, or scripts blocked), its continents fade in as a stand-in. */
   .earth-svg .detail { opacity: 0; animation: reveal 1s ease 10s forwards; }
   .scene.gl .earth { opacity: 1; }
   .scene.gl .earth-svg { opacity: 0; }
-  .scene.fallback .earth { display: none; }
+  .scene.fallback .earth, .scene.fallback .grab { display: none; }
   .scene.fallback .earth-svg .detail { opacity: 1; animation: none; }
   @keyframes reveal { to { opacity: 1; } }
 
-  .asteroids path { transform-box: fill-box; transform-origin: center; animation: tumble 14s linear infinite, drift 11s ease-in-out infinite alternate; }
-  .asteroids .a2 { animation-duration: 19s, 13s; }
-  .asteroids .a3 { animation-duration: 23s, 9s; animation-direction: reverse, alternate; }
-  .asteroids .a4 { animation-duration: 16s, 15s; }
-  @keyframes pulse { 50% { transform: scale(1.06); } }
-  @keyframes tumble { to { rotate: 360deg; } }
-  @keyframes drift { to { translate: 6px -10px; } }
-  @media (min-width: 1180px) { .scene-moon { display: none; } }
-  @media (prefers-reduced-motion: reduce) { *:not(.detail) { animation: none !important; } }
+  .moonlet { position: absolute; left: 1%; top: 5.5%; width: 14%; height: auto; pointer-events: none; user-select: none; -webkit-user-select: none; }
+  @media (min-width: 1320px) { .moonlet { display: none; } }
+
+  .flare { position: absolute; width: 60%; height: 60%; transform: translate(-50%, -50%); overflow: visible; pointer-events: none; mix-blend-mode: screen; }
+  .flare .rays { animation: shimmer 7s ease-in-out infinite alternate; }
+  .flare .glow { animation: breathe 5s ease-in-out infinite alternate; }
+  @keyframes shimmer { from { transform: rotate(-2.5deg) scale(0.95); } to { transform: rotate(2.5deg) scale(1.05); } }
+  @keyframes breathe { from { transform: scale(0.96); opacity: 0.92; } to { transform: scale(1.05); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .flare .rays, .flare .glow { animation: none; } }
 </style>

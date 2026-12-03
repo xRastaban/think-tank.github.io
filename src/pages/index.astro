@@ -2,38 +2,56 @@
 import Base from '../layouts/Base.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import SpaceScene from '../components/SpaceScene.astro';
-import { getArticles, fmtDate, readingTime, slugify } from '../lib';
+import { getArticles, fmtDate, readingTime, withBase } from '../lib';
 import { SITE } from '../site.config';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const articles = await getArticles();
 const featured = articles.find((a) => a.data.featured) ?? articles[0];
-const rest = articles.filter((a) => a !== featured);
 const tagCounts = new Map<string, number>();
 articles.forEach((a) => a.data.tags.forEach((t) => tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1)));
 const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
 const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(Boolean).length, 0);
 ---
 <Base>
-  <div class="side-moon" aria-hidden="true"><span></span><span></span><span></span></div>
-  <svg class="page-rocket" id="rocket" viewBox="-20 -30 40 64" aria-hidden="true">
-    <defs><radialGradient id="pflame" cx="50%" cy="0%" r="100%"><stop offset="0%" stop-color="#fff2b3" /><stop offset="50%" stop-color="#ff9a3d" /><stop offset="100%" stop-color="#ff4d2e" stop-opacity="0" /></radialGradient></defs>
-    <ellipse class="pflame" cx="0" cy="22" rx="6" ry="14" fill="url(#pflame)" />
-    <path d="M0 -26 C 10 -16 11 0 9 14 L -9 14 C -11 0 -10 -16 0 -26 Z" fill="#eef1ff" />
-    <circle cx="0" cy="-6" r="4.5" fill="#3fd0ff" stroke="#1c2a5c" stroke-width="1.5" />
-    <path d="M-9 6 L-17 18 L-9 15 Z M9 6 L17 18 L9 15 Z" fill="#ff5e7e" />
-    <path d="M0 -26 C 5 -21 7 -17 8 -13 L -8 -13 C -7 -17 -5 -21 0 -26 Z" fill="#ff5e7e" />
+  <!-- The rocket: flies a wide loop around the window, in front of the Earth and Moon but behind the text -->
+  <svg class="page-rocket" id="rocket" viewBox="-18 -32 36 136" aria-hidden="true">
+    <defs>
+      <linearGradient id="rk-body" x1="0" x2="1">
+        <stop offset="0" stop-color="#2f3760" /><stop offset=".2" stop-color="#8f9bd0" /><stop offset=".44" stop-color="#f6f8ff" />
+        <stop offset=".6" stop-color="#cdd6fb" /><stop offset=".84" stop-color="#6a76ad" /><stop offset="1" stop-color="#252b50" />
+      </linearGradient>
+      <linearGradient id="rk-fin" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#97a3d8" /><stop offset="1" stop-color="#2a3160" /></linearGradient>
+      <linearGradient id="rk-flame" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#fff" /><stop offset=".1" stop-color="#ffe9a8" /><stop offset=".3" stop-color="#ff9a3d" />
+        <stop offset=".62" stop-color="#ff5a1f" stop-opacity=".45" /><stop offset="1" stop-color="#ff3d10" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="rk-core" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" /><stop offset=".5" stop-color="#fff3c9" stop-opacity=".85" /><stop offset="1" stop-color="#ffd27a" stop-opacity="0" /></linearGradient>
+      <filter id="rk-soft" x="-300%" y="-10%" width="700%" height="130%"><feGaussianBlur stdDeviation="2.4" /></filter>
+    </defs>
+    <g class="pflame">
+      <path d="M-5.4 15 C-9 40 -3 72 0 102 C3 72 9 40 5.4 15 Z" fill="url(#rk-flame)" filter="url(#rk-soft)" opacity=".85" />
+      <path d="M-4 15 C-5.6 36 -2 60 0 86 C2 60 5.6 36 4 15 Z" fill="url(#rk-flame)" />
+      <path d="M-2 15 C-2.6 26 -0.8 38 0 50 C0.8 38 2.6 26 2 15 Z" fill="url(#rk-core)" />
+    </g>
+    <path d="M-7.6 1 L-15 14.5 L-13.4 18.5 L-6.4 12.5 Z" fill="url(#rk-fin)" />
+    <path d="M7.6 1 L15 14.5 L13.4 18.5 L6.4 12.5 Z" fill="url(#rk-fin)" />
+    <path d="M-4.6 13 L-5.4 17 L5.4 17 L4.6 13 Z" fill="#1c2140" />
+    <path d="M0 -30 C6.6 -22.5 9 -9 8 5 L6.6 14 L-6.6 14 L-8 5 C-9 -9 -6.6 -22.5 0 -30 Z" fill="url(#rk-body)" />
+    <path d="M0 -30 C3.5 -26 5.7 -21.4 7 -16.4 L-7 -16.4 C-5.7 -21.4 -3.5 -26 0 -30 Z" fill="#7c8cff" opacity=".5" />
+    <circle cx="0" cy="-7" r="3.7" fill="#0a0f2c" stroke="#e3e9ff" stroke-width="1.1" />
+    <path d="M-2.1 -8.3 A2.5 2.5 0 0 1 0.4 -9.7" stroke="#8fd8ff" stroke-width=".8" fill="none" stroke-linecap="round" />
+    <path d="M0 5.5 L0 16.5" stroke="#39416e" stroke-width="1.6" stroke-linecap="round" />
   </svg>
+
   <section class="hero wrap">
+    <img class="moon" src={withBase('/images/moon.webp')} alt="" width="720" height="720" decoding="async" />
+    <SpaceScene />
     <div class="hero-copy">
       <p class="eyebrow">{SITE.title}</p>
       <h1>Transmissions from Earth</h1>
       <p class="lede">{SITE.tagline}</p>
       {featured && <a class="cta" href={`${base}/articles/${featured.id}/`}>Read the latest <span>→</span></a>}
     </div>
-    <SpaceScene />
-  </section>
-
-  <section class="wrap">
     <div class="stats">
       <div class="glass"><span>Articles</span><strong>{articles.length}</strong></div>
       <div class="glass"><span>Topics</span><strong>{tags.length}</strong></div>
@@ -43,18 +61,18 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
   </section>
 
   {featured && (
-    <section class="wrap">
+    <section class="wrap front">
       <a class="featured" href={`${base}/articles/${featured.id}/`}>
+        <img class="fplanet" src={withBase('/images/planet.webp')} alt="" width="640" height="640" loading="lazy" decoding="async" />
         <span class="label">★ Featured</span>
         <h2>{featured.data.title}</h2>
         <p>{featured.data.description}</p>
         <span class="meta">{fmtDate(featured.data.date)} · {readingTime(featured.body)} min read</span>
-        <span class="fplanet" aria-hidden="true"></span>
       </a>
     </section>
   )}
 
-  <section class="wrap browse">
+  <section class="wrap browse front">
     <div class="browse-head">
       <h2 class="section-title">All articles</h2>
       <input id="q" type="search" placeholder="Search the archive…" aria-label="Search articles" />
@@ -68,27 +86,35 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
     </div>
     <p id="empty" class="meta" hidden>Nothing out here matches that search.</p>
   </section>
-  <p slot="credit" class="wrap credit">Earth imagery: NASA Earth Observatory (Blue Marble, Earth at Night). Clouds: Tom Patterson, shadedrelief.com.</p>
+  <p slot="credit" class="wrap credit">Earth imagery: NASA Earth Observatory (Blue Marble, Earth at Night). Clouds: Tom Patterson, shadedrelief.com. Moon: NASA's Scientific Visualization Studio.</p>
 </Base>
 <script>
   // The rocket loops around the whole window, nose pointed along its path.
   {
     const r = document.getElementById('rocket')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const period = 42000;
+    const PERIOD = 62000; // one lap, in milliseconds
+    const START = -1.1; // where on the loop it begins: above the Earth, heading for the sun
     const pos = (t: number) => {
-      const a = (t / period) * Math.PI * 2;
-      const cx = innerWidth / 2, cy = innerHeight / 2, rx = innerWidth * 0.44, ry = innerHeight * 0.38;
+      const a = START + (t / PERIOD) * Math.PI * 2;
+      const cx = innerWidth / 2, cy = innerHeight / 2, rx = innerWidth * 0.44, ry = innerHeight * 0.36;
       // a gentle wobble makes the loop feel flown rather than drawn
       return [cx + rx * Math.cos(a), cy + ry * Math.sin(a) + Math.sin(a * 3) * 18];
     };
-    const tick = (t: number) => {
+    let t0 = 0;
+    const tick = (now: number) => {
+      t0 ||= now;
+      const t = now - t0;
       const [x, y] = pos(t), [x2, y2] = pos(t + 60);
       const ang = (Math.atan2(y2 - y, x2 - x) * 180) / Math.PI + 90;
-      r.style.transform = `translate(${x - 20}px, ${y - 32}px) rotate(${ang}deg)`;
+      const scale = innerWidth < 700 ? 0.75 : 1.15;
+      // (18, 26) is the middle of the rocket's body inside its drawing
+      r.style.transform = `translate(${x - 18}px, ${y - 26}px) rotate(${ang}deg) scale(${scale})`;
+      r.style.opacity = '1';
       if (!still) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
+    if (still) addEventListener('resize', () => requestAnimationFrame(tick));
   }
   const q = document.getElementById('q') as HTMLInputElement;
   const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
@@ -110,39 +136,55 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
   apply();
 </script>
 <style>
-  .side-moon { position: absolute; left: -48px; top: 250px; width: 150px; height: 150px; border-radius: 50%; z-index: -1; pointer-events: none;
-    background: radial-gradient(circle at 62% 34%, #f6f7ff, #c3c9e4 45%, #6b7298 80%, #3a3f5e); box-shadow: 0 0 60px rgba(200,210,255,.22), inset -18px -12px 34px rgba(5,8,30,.55); }
-  .side-moon span { position: absolute; border-radius: 50%; background: rgba(110,118,160,.55); box-shadow: inset 2px 2px 3px rgba(0,0,0,.25); }
-  .side-moon span:nth-child(1) { width: 26px; height: 26px; left: 70px; top: 40px; }
-  .side-moon span:nth-child(2) { width: 16px; height: 16px; left: 100px; top: 92px; }
-  .side-moon span:nth-child(3) { width: 12px; height: 12px; left: 62px; top: 104px; }
-  @media (max-width: 1179px) { .side-moon { display: none; } }
-  .page-rocket { position: fixed; left: 0; top: 0; width: 40px; height: 64px; z-index: -1; pointer-events: none; will-change: transform; filter: drop-shadow(0 0 8px rgba(255,170,90,.35)); }
-  .pflame { animation: flicker .18s ease-in-out infinite alternate; transform-origin: 0 8px; }
-  @keyframes flicker { to { transform: scaleY(1.35); opacity: .8; } }
+  /* Layers, back to front: stars, then the Earth and Moon, then the rocket, then text and cards. */
+  .hero-copy, .stats, .front { position: relative; z-index: 2; }
+
+  .page-rocket { position: fixed; left: 0; top: 0; width: 36px; height: 136px; z-index: 1; opacity: 0; pointer-events: none; transform-origin: 18px 26px; will-change: transform; filter: drop-shadow(0 0 7px rgba(255,160,80,.4)); }
+  .pflame { animation: flicker .16s ease-in-out infinite alternate; transform-origin: 0 15px; }
+  @keyframes flicker { to { transform: scaleY(1.12) scaleX(.94); opacity: .86; } }
   @media (prefers-reduced-motion: reduce) { .pflame { animation: none; } }
-  .hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 24px; padding-top: 56px; padding-bottom: 24px; }
+
+  /* The hero. --s is the width of the Earth's square (the planet itself is 80% of that), --m the empty
+     margin either side of the page's 1100px column, and --off how far the square hangs past the
+     column's right edge: far enough that the Earth sits off-centre, never so far that it or the sun
+     leaves the window. */
+  .hero { --s: clamp(420px, 44vw, 560px); --m: max(0px, (100vw - 1100px) / 2); --off: min(var(--s) * 0.19 - 20px, var(--m) - var(--s) * 0.06);
+    position: relative; padding-top: 56px; }
+  .hero :global(.scene) { position: absolute; width: var(--s); right: calc(var(--off) * -1); top: calc(36px - var(--s) * 0.1); }
+  .hero-copy { max-width: calc(100% + 4px + var(--off) - var(--s) * 0.9); }
   .eyebrow { font: 600 .95rem var(--sans); letter-spacing: .04em; color: var(--accent-2); margin: 0 0 14px; }
-  .hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 0 0 16px; background: linear-gradient(120deg, #fff 20%, #c4bbff 60%, #7fdcff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero h1 { font-size: clamp(2.2rem, 5vw, 3.75rem); margin: 0 0 16px; background: linear-gradient(120deg, #fff 30%, #c4bbff 62%, #7fdcff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lede { font-size: 1.2rem; color: var(--muted); margin: 0 0 28px; max-width: 520px; }
   .cta { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; text-decoration: none; font-weight: 600; background: linear-gradient(120deg, var(--accent), #5b8cff); box-shadow: 0 0 28px var(--glow); transition: transform .15s, box-shadow .15s; }
   .cta:hover { transform: translateY(-2px); box-shadow: 0 0 40px var(--glow); }
   .cta span { transition: transform .15s; } .cta:hover span { transform: translateX(3px); }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 40px; }
-  .stats div { padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; }
-  .stats strong { font-family: var(--display); font-size: 1.5rem; }
+
+  /* The large Moon in the page's left margin, shown when the window is wide enough to have one */
+  .moon { display: none; position: absolute; --mw: clamp(230px, 18.7vw, 340px); width: var(--mw); height: auto; left: calc(-26px - var(--mw)); top: calc(209px - var(--mw) / 2); pointer-events: none; user-select: none; -webkit-user-select: none; }
+  @media (min-width: 1320px) { .moon { display: block; } }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 44px; }
+  .stats div { padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; min-width: 0; background: rgba(9, 11, 28, .74); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .stats strong { font-family: var(--display); font-size: clamp(1.05rem, 2.45vw, 1.5rem); white-space: nowrap; }
   .stats span { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .16em; }
-  .featured { position: relative; overflow: hidden; display: block; text-decoration: none; border-radius: 24px; padding: clamp(28px, 5vw, 52px); margin-bottom: 56px; border: 1px solid rgba(139,123,255,.35);
-    background: radial-gradient(120% 140% at 100% 0%, rgba(139,123,255,.35), transparent 55%), linear-gradient(160deg, rgba(25,22,70,.9), rgba(8,10,30,.9)); box-shadow: 0 0 60px rgba(139,123,255,.15); transition: transform .2s, box-shadow .2s; }
-  .featured:hover { transform: translateY(-3px); box-shadow: 0 0 80px rgba(139,123,255,.28); }
+
+  .featured { position: relative; overflow: hidden; display: block; text-decoration: none; border-radius: 24px; padding: clamp(26px, 4vw, 42px) clamp(26px, 4.4vw, 48px); margin: 22px 0 56px; border: 1.5px solid transparent;
+    background:
+      radial-gradient(90% 130% at 0% 0%, rgba(139,123,255,.17), transparent 60%) padding-box,
+      linear-gradient(160deg, rgba(17,16,46,.95), rgba(6,7,22,.95)) padding-box,
+      linear-gradient(135deg, #c3b8ff, #7566ff 28%, #4f7dff 58%, #a995ff) border-box;
+    box-shadow: 0 0 22px rgba(124,108,255,.42), 0 0 80px rgba(124,108,255,.16), inset 0 0 46px rgba(124,108,255,.10); transition: transform .2s, box-shadow .2s; }
+  .featured:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(124,108,255,.6), 0 0 110px rgba(124,108,255,.26), inset 0 0 46px rgba(124,108,255,.14); }
+  .featured > * { position: relative; z-index: 1; }
   .featured .label { display: inline-block; font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .18em; color: #ffd166; margin-bottom: 14px; }
-  .featured h2 { font-size: clamp(1.7rem, 4vw, 2.7rem); margin: 0 0 14px; max-width: 760px; position: relative; }
-  .featured p { font-size: 1.08rem; color: #c9cdea; margin: 0 0 18px; max-width: 640px; position: relative; }
-  .featured .meta { position: relative; }
-  .fplanet { position: absolute; right: -70px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ffe3a3, #ff9a3d 35%, #b83b5e 70%, #2a0f3a); opacity: .55; box-shadow: 0 0 80px rgba(255,154,61,.35); }
+  .featured h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); margin: 0 0 12px; max-width: 920px; }
+  .featured p { font-size: 1.08rem; color: #c9cdea; margin: 0 0 18px; max-width: 660px; }
+  .featured .meta { display: block; }
+  .featured .fplanet { position: absolute; z-index: 0; --pw: clamp(190px, 27vw, 350px); width: var(--pw); height: auto; right: calc(var(--pw) * -0.2); bottom: calc(var(--pw) * -0.54); pointer-events: none; }
+
   .browse-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
   .section-title { font-size: 1.6rem; margin: 0; }
-  #q { flex: 1 1 260px; max-width: 380px; padding: 11px 16px; font: inherit; font-size: .95rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  #q { flex: 1 1 260px; max-width: 420px; padding: 11px 16px; font: inherit; font-size: .95rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
   #q::placeholder { color: var(--muted); }
   #q:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
@@ -152,7 +194,19 @@ const words = articles.reduce((n, a) => n + (a.body ?? '').split(/\s+/).filter(B
   .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 18px var(--glow); }
   .chip.active small { color: #fff; opacity: .8; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
-  @media (max-width: 640px) { .fplanet { width: 140px; height: 140px; right: -50px; bottom: -60px; opacity: .4; } }
-  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding-top: 32px; } .hero :global(.scene) { max-width: 380px; margin: 0 auto; order: -1; } }
+
+  /* Narrow windows and phones: the Earth sits on top, everything else stacks beneath it */
+  @media (max-width: 859px) {
+    .hero { display: flex; flex-direction: column; padding-top: 12px; }
+    .hero :global(.scene) { position: relative; top: auto; right: auto; width: min(100%, 420px); margin: 0 auto 4px; }
+    .hero-copy { max-width: none; }
+    .stats { margin-top: 32px; }
+    .featured .fplanet { opacity: .7; right: calc(var(--pw) * -0.36); bottom: calc(var(--pw) * -0.6); }
+  }
+  @media (max-width: 699px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stats div { padding: 14px 16px; }
+    .stats strong { font-size: clamp(1rem, 4.9vw, 1.5rem); }
+  }
   @media (max-width: 360px) { .grid { grid-template-columns: 1fr; } }
 </style>

@@ -46,10 +46,19 @@ Edit `src/site.config.ts`.
 `npm install`, `npm run dev`, `npm run build`. Built with Astro, deployed by `.github/workflows/deploy.yml` to GitHub Pages.
 
 ## Credits
-The Earth on the home page is drawn from public-domain imagery:
+The Earth and Moon on the site are drawn from public-domain imagery:
 
-- Day side: NASA Blue Marble (NASA Earth Observatory).
-- City lights: NASA Earth at Night (NASA Earth Observatory).
-- Clouds and the land/water mask: Natural Earth III by Tom Patterson, www.shadedrelief.com. Its terms of use place all Natural Earth III data and images in the public domain. The cloud map derives from the one NASA released with Blue Marble in 2002.
+- Earth, day side: NASA Blue Marble (NASA Earth Observatory).
+- Earth, city lights: NASA Earth at Night (NASA Earth Observatory).
+- Earth, clouds and the land/water mask: Natural Earth III by Tom Patterson, www.shadedrelief.com. Its terms of use place all Natural Earth III data and images in the public domain. The cloud map derives from the one NASA released with Blue Marble in 2002.
+- Moon: the colour and elevation maps of NASA's CGI Moon Kit (NASA's Scientific Visualization Studio, from Lunar Reconnaissance Orbiter data).
 
-The NASA maps were taken from the open-source [three-globe](https://github.com/vasturiano/three-globe) package, and the Natural Earth III maps from the [webgl-earth](https://github.com/turban/webgl-earth) project. `scripts/make-earth-textures.py` resizes them into the four files in `public/textures/`.
+The NASA Earth maps were taken from the open-source [three-globe](https://github.com/vasturiano/three-globe) package, the Natural Earth III maps from the [webgl-earth](https://github.com/turban/webgl-earth) project, and the Moon maps from the [globe.gl](https://github.com/vasturiano/globe.gl) package.
+
+Three small scripts turn those sources into the pictures the site uses. None of them runs during a normal build; they are here so the pictures can be remade:
+
+- `scripts/make-earth-textures.py` resizes the Earth maps into the four files in `public/textures/`, and softens the city lights into a smooth glow.
+- `scripts/make-moon.py` renders `public/images/moon.webp`: the Moon as a globe, lit from the right.
+- `scripts/make-planet.py` paints `public/images/planet.webp`, the rust-coloured planet on the featured card. It uses no outside imagery: the surface is generated.
+
+The sun sits to the upper right, and the Earth, the Moon and the planet are all lit from that side. The three numbers at the top of `src/components/SpaceScene.astro` move the sun and the Earth's lighting together. The Moon and planet pictures have the light painted in, so after a big move they need remaking with a matching `SUN` direction in their scripts.
