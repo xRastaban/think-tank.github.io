@@ -1,6 +1,6 @@
 ---
 title: "Hyperstition: How Our Stories About Superintelligence May Shape What It Becomes"
-description: "A freeway crash, Bruce Lee, and the bills to ban superintelligence: why the stories we tell about AI may shape what it becomes."
+description: "Hyperstition: a deliberately engineered (or emergent) fiction or cultural idea that propagates through feedback loops until it reshapes reality."
 date: 2026-10-11
 updated: 2026-11-22
 tags: ["AI", "Superintelligence", "Policy"]
