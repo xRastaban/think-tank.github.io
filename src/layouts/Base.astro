@@ -49,7 +49,7 @@ const [owner, rights] = await copyrightLine();
       <a class="brand" href={`${base}/`}><span class="orb"></span>{SITE.title}</a>
       <nav>
         <a class="roomy" href={`${base}/`}>Home</a>
-        <a href={`${base}/about/`}>About</a>
+        {SITE.bio && <a href={`${base}/about/`}>About</a>}
         {SITE.github && <a href={SITE.github} target="_blank" rel="noopener">GitHub</a>}
         <a class="roomy" href={`${base}/rss.xml`}>RSS</a>
       </nav>

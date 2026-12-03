@@ -22,7 +22,10 @@ export const SITE = {
   copyright: 'Alison Wattles',
   // Where the GitHub link at the top of every page goes. Make it '' and the link is left out.
   github: 'https://github.com/xRastaban',
-  // A few sentences about you, for the About page. While this is '', the About page shows the tagline.
+  // A few sentences about you. While this is '', the site has no About page and no About link at the top;
+  // write something here and both appear.
   bio: '',
-  ogImage: '/og-default.png',
+  // The picture a link to the home page shows on social media: the top of the home page itself, 1200 x 630.
+  // scripts/make-share-picture.mjs remakes it after the home page's look changes.
+  ogImage: '/images/share-home.jpg',
 };
